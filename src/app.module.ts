@@ -3,14 +3,15 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { RequestIdMiddleware } from './common/middleware/request-id/request-id.middleware';
 import { HealthModule } from './health/health.module';
+import { UserModule } from './modules/user/user.module';
 
 @Module({
-  imports: [HealthModule],
+  imports: [HealthModule, UserModule],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes('*');
+    consumer.apply(RequestIdMiddleware).forRoutes('*path');
   }
 }
