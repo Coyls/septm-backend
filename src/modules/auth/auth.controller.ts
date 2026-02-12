@@ -11,6 +11,6 @@ export class AuthController {
   register(
     @Body() registerRequestDto: RegisterRequestDto,
   ): RegisterResponseDto {
-    return this.authService.register();
+    return this.authService.register(registerRequestDto);
   }
 }

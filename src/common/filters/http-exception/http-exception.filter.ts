@@ -6,10 +6,13 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ErrorCode } from 'src/common/errors/error-codes';
-import { ERROR_MESSAGE } from 'src/common/errors/error-messages';
-import { ErrorResponse } from 'src/common/errors/error-response';
-import { DEFAULT_CODE_BY_STATUS } from 'src/common/errors/http-status-to-code';
+import {
+  DEFAULT_CODE_BY_STATUS,
+  ERROR_MESSAGE,
+  ErrorMessage,
+  ErrorResponse,
+} from 'src/common/errors/error';
+import { ErrorCode } from '../../errors/error';
 
 type Payload = string | object | undefined;
 
@@ -28,6 +31,13 @@ const getMessagePayload = (payload: Payload): string[] => {
     default:
       return [];
   }
+};
+
+const getErrorMessage = (statusCode: HttpStatus): ErrorMessage => {
+  if (statusCode === HttpStatus.INTERNAL_SERVER_ERROR) {
+    return ERROR_MESSAGE.INTERNAL;
+  }
+  return ERROR_MESSAGE.GENERIC;
 };
 
 @Catch()
@@ -57,10 +67,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const body: ErrorResponse = {
       statusCode,
       code: DEFAULT_CODE_BY_STATUS[statusCode] ?? ErrorCode.INTERNAL_ERROR,
-      message:
-        statusCode === HttpStatus.INTERNAL_SERVER_ERROR
-          ? ERROR_MESSAGE.INTERNAL
-          : ERROR_MESSAGE.GENERIC,
+      message: getErrorMessage(statusCode),
       details: payloadMessages,
       requestId: req.requestId,
       path: req.originalUrl ?? req.url,
