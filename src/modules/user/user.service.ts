@@ -1,23 +1,37 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+
+type User = {
+  userId: number;
+  email: string;
+  password: string;
+};
 
 @Injectable()
 export class UserService {
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
-  }
+  private readonly users = [
+    {
+      userId: 1,
+      email: 'john@test.com',
+      password: 'changeme',
+    },
+    {
+      userId: 2,
+      email: 'maria@test.com',
+      password: 'guess',
+    },
+  ];
 
   findAll() {
     return `This action returns all user`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findUserByEmail(email: string): Promise<User | undefined> {
+    return this.users.find((user) => user.email === email);
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+    return `This action updates a #${id} user : ${updateUserDto.email}`;
   }
 
   remove(id: number) {
