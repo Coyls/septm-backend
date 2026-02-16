@@ -1,5 +1,43 @@
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id            String    @id @default(nanoid(11))
+  name          String?
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified")
+  image         String?
+
+  password_hash String?
+
+  // Septm
+  games   Game[]
+  players Player[]
+
+  friends   User[] @relation("UserFriends")
+  friend_of User[] @relation("UserFriends")
+
+  friend_requests          FriendRequest[] @relation("FriendRequestsSent")
+  received_friend_requests FriendRequest[] @relation("FriendRequestsReceived")
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("users")
+}
+
+model FriendRequest {
+  sender      User                @relation("FriendRequestsSent", fields: [sender_id], references: [id], onDelete: Cascade)
+  sender_id   String
+  receiver    User                @relation("FriendRequestsReceived", fields: [receiver_id], references: [id], onDelete: Cascade)
+  receiver_id String
+  status      FriendRequestStatus @default(PENDING)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@id([sender_id, receiver_id])
+  @@map("friend_requests")
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
 }

@@ -1,0 +1,139 @@
+model Player {
+  id            String  @id @default(nanoid(11))
+  name          String
+  user          User?   @relation(fields: [user_id], references: [id])
+  user_id       String?
+  wonder        Wonder  @relation(fields: [wonder_id], references: [id])
+  wonder_id     String
+  face          Face    @default(A)
+  game          Game    @relation(fields: [game_id], references: [id], onDelete: Cascade)
+  game_id       String
+  coins         Int?
+  unknown_email String?
+
+  points Point[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("players")
+}
+
+model Extension {
+  id   ExtensionId @id @unique
+  name String
+
+  point_types PointType[]
+  wonders     Wonder[]
+  games       Game[]
+
+  A_requires Wonder[] @relation("ARequires")
+  B_requires Wonder[] @relation("BRequires")
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("extensions")
+}
+
+model Wonder {
+  id           String      @id @default(nanoid(11))
+  name         String      @unique
+  extension    Extension   @relation(fields: [extension_id], references: [id])
+  extension_id ExtensionId
+
+  A_requires Extension[] @relation("ARequires")
+  B_requires Extension[] @relation("BRequires")
+
+  players Player[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("wonders")
+}
+
+model Game {
+  id            String     @id @default(nanoid(11))
+  slug          String     @unique @default(nanoid(6))
+  status        GameStatus @default(STARTED)
+  created_by    User?      @relation(fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_by_id String?
+
+  players    Player[]
+  extensions Extension[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("games")
+}
+
+model Point {
+  id            String      @id @default(nanoid(11))
+  player        Player      @relation(fields: [player_id], references: [id], onDelete: Cascade)
+  player_id     String
+  point_type    PointType   @relation(fields: [point_type_id], references: [id])
+  point_type_id PointTypeId
+  points        Int         @default(0)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("points")
+}
+
+model PointType {
+  id    PointTypeId @id @unique
+  name  String
+  order Int         @unique
+  color String
+
+  extension    Extension   @relation(fields: [extension_id], references: [id])
+  extension_id ExtensionId
+
+  points Point[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("point_types")
+}
+
+enum GameStatus {
+  STARTED
+  FINISHED
+}
+
+enum ExtensionId {
+  VANILLA
+  LEADER
+  CITIES
+  ARMADA
+  EDIFICE
+  GRAND_PROJECT
+  BABEL
+  WONDER_PACK
+}
+
+enum PointTypeId {
+  COIN
+  WONDER
+  LAND_WAR
+  ARMADA_WAR
+  COMMERCE
+  CIVIL
+  SCIENTIST
+  GUILD
+  LEADER
+  CITIES
+  ARMADA
+  EDIFICE
+  GRAND_PROJECT
+  BABEL
+}
+
+enum Face {
+  A
+  B
+}
