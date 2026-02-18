@@ -5,39 +5,34 @@ model User {
   emailVerified DateTime? @map("email_verified")
   image         String?
 
-  password_hash String?
+  passwordHash String? @map("password_hash")
 
   // Septm
   games   Game[]
   players Player[]
 
-  friends   User[] @relation("UserFriends")
-  friend_of User[] @relation("UserFriends")
+  friendsAsUser   UserFriend[] @relation("UserFriend_user")
+  friendsAsFriend UserFriend[] @relation("UserFriend_friend")
 
-  friend_requests          FriendRequest[] @relation("FriendRequestsSent")
-  received_friend_requests FriendRequest[] @relation("FriendRequestsReceived")
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
 
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("users")
 }
 
 model FriendRequest {
-  sender      User                @relation("FriendRequestsSent", fields: [sender_id], references: [id], onDelete: Cascade)
-  sender_id   String
-  receiver    User                @relation("FriendRequestsReceived", fields: [receiver_id], references: [id], onDelete: Cascade)
-  receiver_id String
-  status      FriendRequestStatus @default(PENDING)
+  sender     User                @relation("FriendRequestsSent", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId   String              @map("sender_id")
+  receiver   User                @relation("FriendRequestsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiverId String              @map("receiver_id")
+  status     FriendRequestStatus @default(PENDING)
 
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@id([sender_id, receiver_id])
+  @@id([senderId, receiverId])
   @@map("friend_requests")
-}
-
-enum FriendRequestStatus {
-  PENDING
-  ACCEPTED
 }
