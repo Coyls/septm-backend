@@ -1,4 +1,6 @@
-import { ExtensionId, PointTypeId } from './generated/client';
+import { ExtensionId, PointTypeId, Side, WonderId } from './generated/client';
+
+export const SIDES: Side[] = [Side.A, Side.B];
 
 export const EXTENSIONS: { id: ExtensionId; name: string }[] = [
   {
@@ -36,113 +38,130 @@ export const EXTENSIONS: { id: ExtensionId; name: string }[] = [
 ];
 
 export const WONDERS: {
+  id: WonderId;
   name: string;
   extension: ExtensionId;
-  ARequires: ExtensionId[];
-  BRequires: ExtensionId[];
+  [Side.A]: ExtensionId[];
+  [Side.B]: ExtensionId[];
 }[] = [
   {
+    id: WonderId.OLYMPIA,
     name: 'Olympia',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.EPHESOS,
     name: 'Ephesos',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.GIZAH,
     name: 'Gizah',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.BABYLON,
     name: 'Babylon',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.ALEXANDRIA,
     name: 'Alexandria',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.HALIKARNASSOS,
     name: 'Halikarnassos',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.RHODOS,
     name: 'Rhodos',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.BYZANTIUM,
     name: 'Byzantium',
     extension: ExtensionId.VANILLA,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.PETRA,
     name: 'Petra',
     extension: ExtensionId.CITIES,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.MANNEKEN_PIS,
     name: 'Manneken Pis',
     extension: ExtensionId.WONDER_PACK,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
-
   {
+    id: WonderId.ABU_SIMBEL,
     name: 'Abu Simbel',
     extension: ExtensionId.WONDER_PACK,
-    ARequires: [ExtensionId.VANILLA, ExtensionId.LEADER],
-    BRequires: [ExtensionId.VANILLA, ExtensionId.LEADER],
+    [Side.A]: [ExtensionId.VANILLA, ExtensionId.LEADER],
+    [Side.B]: [ExtensionId.VANILLA, ExtensionId.LEADER],
   },
   {
+    id: WonderId.STONEHENGE,
     name: 'Stonehenge',
     extension: ExtensionId.WONDER_PACK,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA, ExtensionId.LEADER],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA, ExtensionId.LEADER],
   },
   {
+    id: WonderId.THE_GREAT_WALL,
     name: 'The Great Wall',
     extension: ExtensionId.WONDER_PACK,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.ROMA,
     name: 'Roma',
     extension: ExtensionId.LEADER,
-    ARequires: [ExtensionId.VANILLA, ExtensionId.LEADER],
-    BRequires: [ExtensionId.VANILLA, ExtensionId.LEADER],
+    [Side.A]: [ExtensionId.VANILLA, ExtensionId.LEADER],
+    [Side.B]: [ExtensionId.VANILLA, ExtensionId.LEADER],
   },
   {
+    id: WonderId.UR,
     name: 'Ur',
     extension: ExtensionId.EDIFICE,
-    ARequires: [ExtensionId.VANILLA, ExtensionId.EDIFICE],
-    BRequires: [ExtensionId.VANILLA, ExtensionId.EDIFICE],
+    [Side.A]: [ExtensionId.VANILLA, ExtensionId.EDIFICE],
+    [Side.B]: [ExtensionId.VANILLA, ExtensionId.EDIFICE],
   },
   {
+    id: WonderId.CARTHAGE,
     name: 'Carthage',
     extension: ExtensionId.EDIFICE,
-    ARequires: [ExtensionId.VANILLA],
-    BRequires: [ExtensionId.VANILLA],
+    [Side.A]: [ExtensionId.VANILLA],
+    [Side.B]: [ExtensionId.VANILLA],
   },
   {
+    id: WonderId.SIRACUSA,
     name: 'Siracusa',
     extension: ExtensionId.ARMADA,
-    ARequires: [ExtensionId.VANILLA, ExtensionId.ARMADA],
-    BRequires: [ExtensionId.VANILLA, ExtensionId.ARMADA],
+    [Side.A]: [ExtensionId.VANILLA, ExtensionId.ARMADA],
+    [Side.B]: [ExtensionId.VANILLA, ExtensionId.ARMADA],
   },
 ];
 
@@ -151,7 +170,7 @@ export const POINT_TYPES: {
   name: string;
   order: number;
   color: string;
-  tw_color: string; // ?? Keep it ? (pas utilisé lors du seeding)
+  twColor: string; // ?? Should it be kept? (not used during seeding)
   extensionId: ExtensionId;
 }[] = [
   {
@@ -159,7 +178,7 @@ export const POINT_TYPES: {
     name: 'Merveille',
     order: 0,
     color: '#FAC866',
-    tw_color: 'wonder',
+    twColor: 'wonder',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -167,7 +186,7 @@ export const POINT_TYPES: {
     name: 'Pièce',
     order: 1,
     color: '#FFF000',
-    tw_color: 'coin',
+    twColor: 'coin',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -175,7 +194,7 @@ export const POINT_TYPES: {
     name: 'Militaire',
     order: 2,
     color: '#C8181E',
-    tw_color: 'war',
+    twColor: 'war',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -183,7 +202,7 @@ export const POINT_TYPES: {
     name: 'Militaire Armada',
     order: 3,
     color: '#2B18C8',
-    tw_color: 'war-naval',
+    twColor: 'war-naval',
     extensionId: ExtensionId.ARMADA,
   },
   {
@@ -191,7 +210,7 @@ export const POINT_TYPES: {
     name: 'Commerce',
     order: 4,
     color: '#FFB810',
-    tw_color: 'commerce',
+    twColor: 'commerce',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -199,7 +218,7 @@ export const POINT_TYPES: {
     name: 'Civil',
     order: 5,
     color: '#0076B4',
-    tw_color: 'civil',
+    twColor: 'civil',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -207,7 +226,7 @@ export const POINT_TYPES: {
     name: 'Scientifique',
     order: 6,
     color: '#00924A',
-    tw_color: 'scientist',
+    twColor: 'scientist',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -215,7 +234,7 @@ export const POINT_TYPES: {
     name: 'Guilde',
     order: 7,
     color: '#644888',
-    tw_color: 'guild',
+    twColor: 'guild',
     extensionId: ExtensionId.VANILLA,
   },
   {
@@ -223,7 +242,7 @@ export const POINT_TYPES: {
     name: 'Leader',
     order: 8,
     color: '#E5E5E5',
-    tw_color: 'leader',
+    twColor: 'leader',
     extensionId: ExtensionId.LEADER,
   },
   {
@@ -231,7 +250,7 @@ export const POINT_TYPES: {
     name: 'Cities',
     order: 9,
     color: '#575759',
-    tw_color: 'citie',
+    twColor: 'citie',
     extensionId: ExtensionId.CITIES,
   },
   {
@@ -239,7 +258,7 @@ export const POINT_TYPES: {
     name: 'Armada',
     order: 10,
     color: '#48A0C8',
-    tw_color: 'naval',
+    twColor: 'naval',
     extensionId: ExtensionId.ARMADA,
   },
   {
@@ -248,7 +267,7 @@ export const POINT_TYPES: {
     order: 11,
     extensionId: ExtensionId.EDIFICE,
     color: '#00C9B4',
-    tw_color: 'edifice',
+    twColor: 'edifice',
   },
   {
     id: PointTypeId.GRAND_PROJECT,
@@ -256,7 +275,7 @@ export const POINT_TYPES: {
     order: 12,
     extensionId: ExtensionId.GRAND_PROJECT,
     color: '#3C5A00',
-    tw_color: 'grand-projet',
+    twColor: 'grand-projet',
   },
   {
     id: PointTypeId.BABEL,
@@ -264,6 +283,6 @@ export const POINT_TYPES: {
     order: 13,
     extensionId: ExtensionId.BABEL,
     color: '#52A000',
-    tw_color: 'babel',
+    twColor: 'babel',
   },
 ];

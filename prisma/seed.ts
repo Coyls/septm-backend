@@ -1,6 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import 'dotenv/config';
-import { EXTENSIONS, POINT_TYPES, WONDERS } from './data';
+import { EXTENSIONS, POINT_TYPES, SIDES, WONDERS } from './data';
 import { PrismaClient } from './generated/client';
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
@@ -20,50 +20,71 @@ async function main() {
 
   const wonders = WONDERS.map((wonder) => {
     return prisma.wonder.upsert({
-      where: { name: wonder.name },
+      where: { id: wonder.id },
       update: {},
       create: {
+        id: wonder.id,
         name: wonder.name,
         extension: {
           connect: {
             id: wonder.extension,
           },
         },
-        A_requires: {
-          connect: wonder.ARequires.map((id) => ({
-            id,
-          })),
-        },
-        B_requires: {
-          connect: wonder.BRequires.map((id) => ({
-            id,
-          })),
-        },
       },
     });
   });
 
-  const point_types = POINT_TYPES.map((point_type) => {
+  const wonderSides = WONDERS.map((wonder) => {
+    return SIDES.map((side) => {
+      return prisma.wonderSide.upsert({
+        where: {
+          wonderId_side: {
+            wonderId: wonder.id,
+            side: side,
+          },
+        },
+        update: {},
+        create: {
+          wonder: {
+            connect: {
+              id: wonder.id,
+            },
+          },
+          side: side,
+          requires: {
+            create: wonder[side].map((extensionId) => ({ extensionId })),
+          },
+        },
+      });
+    });
+  }).flat();
+
+  const pointTypes = POINT_TYPES.map((pointType) => {
     return prisma.pointType.upsert({
-      where: { id: point_type.id },
+      where: { id: pointType.id },
       update: {},
       create: {
-        id: point_type.id,
-        name: point_type.name,
-        order: point_type.order,
-        color: point_type.color,
+        id: pointType.id,
+        name: pointType.name,
+        order: pointType.order,
+        color: pointType.color,
         extension: {
           connect: {
-            id: point_type.extensionId,
+            id: pointType.extensionId,
           },
         },
       },
     });
   });
 
-  await prisma.$transaction([...extensions, ...wonders, ...point_types]);
+  const seedingResult = await prisma.$transaction([
+    ...extensions,
+    ...wonders,
+    ...wonderSides,
+    ...pointTypes,
+  ]);
 
-  console.log({ extensions, wonders, point_types });
+  console.log(seedingResult);
 }
 
 main()
