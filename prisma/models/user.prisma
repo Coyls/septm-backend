@@ -7,6 +7,8 @@ model User {
 
   passwordHash String? @map("password_hash")
 
+  refreshTokens RefreshToken[]
+
   // Septm
   games   Game[]
   players Player[]
@@ -21,6 +23,22 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+model RefreshToken {
+  id     String @id @default(nanoid(11))
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash String    @map("token_hash")
+  revokedAt DateTime? @map("revoked_at")
+  expiresAt DateTime  @map("expires_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }
 
 model FriendRequest {
