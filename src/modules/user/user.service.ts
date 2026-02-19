@@ -1,33 +1,22 @@
 import { Injectable } from '@nestjs/common';
+import { User } from 'prisma/generated/client';
+import { PrismaService } from 'src/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
-
-type User = {
-  userId: number;
-  email: string;
-  password: string;
-};
 
 @Injectable()
 export class UserService {
-  private readonly users = [
-    {
-      userId: 1,
-      email: 'john@test.com',
-      password: 'changeme',
-    },
-    {
-      userId: 2,
-      email: 'maria@test.com',
-      password: 'guess',
-    },
-  ];
+  constructor(private prisma: PrismaService) {}
 
   findAll() {
     return `This action returns all user`;
   }
 
-  async findUserByEmail(email: string): Promise<User | undefined> {
-    return this.users.find((user) => user.email === email);
+  async findUserByEmail(email: string): Promise<User | null> {
+    return await this.prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {
