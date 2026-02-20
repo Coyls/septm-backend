@@ -4,7 +4,7 @@ import * as argon2 from 'argon2';
 
 @Injectable()
 export class PasswordHasherService {
-  private readonly options: Options & { raw?: false } = {
+  private readonly options: Options = {
     type: argon2.argon2id,
     memoryCost: 19456, // ~19 MiB
     timeCost: 2,

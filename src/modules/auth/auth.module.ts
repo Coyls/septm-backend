@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { getEnv } from 'src/config/env.schema';
 import { PrismaService } from 'src/prisma.service';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { jwtConstants } from './constants';
 import { PasswordHasherService } from './password-hasher.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
@@ -14,10 +15,17 @@ import { LocalStrategy } from './strategies/local.strategy';
   imports: [
     UserModule,
     PassportModule,
-    JwtModule.register({
-      global: true,
-      secret: jwtConstants.secret,
-      signOptions: { expiresIn: '360s' },
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: getEnv(config, 'JWT_ACCESS_SECRET'),
+        signOptions: {
+          algorithm: 'HS256',
+          expiresIn: getEnv(config, 'JWT_ACCESS_EXPIRES_IN'),
+          issuer: getEnv(config, 'JWT_ISSUER'),
+          audience: getEnv(config, 'JWT_AUDIENCE'),
+        },
+      }),
     }),
   ],
   controllers: [AuthController],

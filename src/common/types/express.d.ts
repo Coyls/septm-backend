@@ -1,10 +1,9 @@
+import type { AuthUser } from '@/auth/types/auth-user.type';
 import 'express';
-
-import type { JwtPayload } from './jwt-payload.interface';
 
 declare module 'express' {
   interface Request {
     requestId: string;
-    user?: JwtPayload;
+    user?: AuthUser;
   }
 }

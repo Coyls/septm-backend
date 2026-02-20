@@ -1,3 +1,5 @@
+// !! MODIFIER PAR LECTURE DES COOKIE
+
 import {
   CanActivate,
   ExecutionContext,
