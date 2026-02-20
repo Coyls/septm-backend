@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Response } from 'express';
 import { nanoid } from 'nanoid';
 import crypto from 'node:crypto';
 import { getEnv } from 'src/config/env.schema';
@@ -20,11 +19,8 @@ export class AuthService {
   private refreshTokenHashSecret: string;
   private jwtRefreshSecret: string;
   private jwtRefreshExpiresIn: number;
-  private jwtAccessExpiresIn: number;
-  // constants
-  private CONSTS_AUTH = CONSTS_AUTH;
-  private MILLISECONDS_IN_SECOND: number = 1000;
-  private DAYS_IN_MONTH: number = 30;
+  private readonly CONSTS_AUTH = CONSTS_AUTH;
+  private readonly DAYS_IN_MONTH = 30;
 
   constructor(
     private userService: UserService,
@@ -40,10 +36,7 @@ export class AuthService {
     this.jwtRefreshSecret = getEnv(this.config, 'JWT_REFRESH_SECRET');
     this.jwtRefreshExpiresIn =
       getEnv(this.config, 'JWT_REFRESH_EXPIRES_IN') ??
-      this.CONSTS_AUTH.cookies.refreshToken.expireIn;
-    this.jwtAccessExpiresIn =
-      getEnv(this.config, 'JWT_ACCESS_EXPIRES_IN') ??
-      this.CONSTS_AUTH.cookies.accessToken.expireIn;
+      this.CONSTS_AUTH.cookies.refreshToken.options.expireIn;
   }
 
   async signUp({ email, password }: SignUpRequestDto) {
@@ -115,31 +108,19 @@ export class AuthService {
     };
   }
 
-  /**
-   * TODO:
-   * - remove magic strings
-   */
-  setAuthCookies(
-    res: Response,
-    tokens: { access_token: string; refresh_token: string },
-  ) {
-    const { accessToken, refreshToken } = this.CONSTS_AUTH.cookies;
+  async signOut(refresh: string): Promise<void> {
+    try {
+      const payload: { sid: string } = await this.jwtService.verifyAsync(
+        refresh,
+        {
+          secret: getEnv(this.config, 'JWT_REFRESH_SECRET'),
+        },
+      );
 
-    res.cookie(accessToken.name, tokens.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: this.jwtAccessExpiresIn * this.MILLISECONDS_IN_SECOND,
-    });
-
-    res.cookie(refreshToken.name, tokens.refresh_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/auth/refresh',
-      maxAge: this.jwtRefreshExpiresIn * this.MILLISECONDS_IN_SECOND,
-    });
+      await this.revokeRefreshToken(payload.sid);
+    } catch {
+      /* empty */
+    }
   }
 
   private async signAccessToken(userId: string): Promise<string> {
@@ -152,13 +133,17 @@ export class AuthService {
       { sub: userId, sid },
       {
         secret: this.jwtRefreshSecret,
-        expiresIn: this.jwtRefreshExpiresIn,
+        expiresIn: this.jwtRefreshExpiresIn, // ! second
       },
     );
   }
 
   private hashRefreshToken(token: string, secret: string): string {
     return crypto.createHmac('sha256', secret).update(token).digest('hex');
+  }
+
+  private async revokeRefreshToken(sid: string) {
+    await this.prisma.refreshToken.deleteMany({ where: { id: sid } });
   }
 
   private addDays(date: Date, days: number): Date {

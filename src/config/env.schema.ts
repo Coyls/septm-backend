@@ -10,12 +10,12 @@ export const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(1),
   JWT_ACCESS_EXPIRES_IN: z
     .number()
-    .default(CONSTS_AUTH.cookies.accessToken.expireIn), // 15m
+    .default(CONSTS_AUTH.cookies.accessToken.options.expireIn), // 15m
 
   JWT_REFRESH_SECRET: z.string().min(1),
   JWT_REFRESH_EXPIRES_IN: z
     .number()
-    .default(CONSTS_AUTH.cookies.refreshToken.expireIn), // 30d
+    .default(CONSTS_AUTH.cookies.refreshToken.options.expireIn), // 30d
   REFRESH_TOKEN_HASH_SECRET: z.string().min(1),
 
   JWT_ISSUER: z.string().min(1),

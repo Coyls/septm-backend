@@ -7,6 +7,7 @@ import { PrismaService } from 'src/prisma.service';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { CookieService } from './cookie.service';
 import { PasswordHasherService } from './password-hasher.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
@@ -32,6 +33,7 @@ import { LocalStrategy } from './strategies/local.strategy';
   providers: [
     PrismaService,
     AuthService,
+    CookieService,
     PasswordHasherService,
     LocalStrategy,
     JwtStrategy,
