@@ -96,6 +96,8 @@ updatedAt DateTime @updatedAt @map("updated_at")
 
 ---
 
+<!-- TODO: !! je suis passer a 21 finalement -->
+
 ## 4. ID rules (nanoid)
 
 ### Choice
@@ -129,4 +131,4 @@ updatedAt DateTime @updatedAt @map("updated_at")
 - snake_case in the database via `@map`
 - Explicit many-to-many relations
 - Timestamps only when they have business value
-- nanoid(11) for short, readable IDs
+- nanoid(21) for short, readable IDs
