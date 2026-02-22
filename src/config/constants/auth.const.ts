@@ -1,25 +1,16 @@
 import { CONSTS_APP } from './app.consts';
 
-export const CONSTS_AUTH = {
-  cookies: {
-    accessToken: {
-      name: 'access_token',
-      options: {
-        httpOnly: true,
-        expireIn: 900,
-        path: '/',
-        sameSite: 'lax',
-      },
-    },
-    refreshToken: {
-      name: 'refresh_token',
-      options: {
-        httpOnly: true,
-        expireIn: 2592000,
-        path: `${CONSTS_APP.apiPrefix}/auth/refresh`,
-        sameSite: 'lax',
-      },
-    },
+export const AUTH_COOKIES = {
+  access: {
+    name: 'access_token',
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax' as const,
   },
-  nanoidSize: 21,
+  refresh: {
+    name: 'refresh_token',
+    path: `${CONSTS_APP.apiPrefix}/auth/refresh`,
+    httpOnly: true,
+    sameSite: 'lax' as const,
+  },
 } as const;

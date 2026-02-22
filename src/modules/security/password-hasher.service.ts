@@ -12,10 +12,10 @@ export class PasswordHasherService {
   };
 
   async hashPassword(plain: string): Promise<string> {
-    return await argon2.hash(plain, this.options);
+    return argon2.hash(plain, this.options);
   }
 
-  verifyPassword(hash: string, plain: string): Promise<boolean> {
+  async verifyPassword(hash: string, plain: string): Promise<boolean> {
     return argon2.verify(hash, plain);
   }
 }

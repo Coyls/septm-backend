@@ -1,29 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { User } from 'prisma/generated/client';
-import { PrismaService } from 'src/prisma.service';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { trimEmail } from 'src/common/utils/email';
+import { UserRepository } from './user.repository';
 
 @Injectable()
 export class UserService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly userRepository: UserRepository) {}
 
-  findAll() {
-    return `This action returns all user`;
-  }
-
-  async findUserByEmail(email: string): Promise<User | null> {
-    return await this.prisma.user.findUnique({
-      where: {
-        email: email,
-      },
+  async createLocalUser(params: {
+    email: string;
+    passwordHash: string;
+    name?: string;
+  }) {
+    const { email, ...rest } = params;
+    const emailTrim = trimEmail(email);
+    // TODO: implement error handling email already exist
+    const user = await this.userRepository.createWithPasswordHash({
+      email: emailTrim,
+      ...rest,
     });
+    return user.id;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user : ${updateUserDto.email}`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  findUserByEmail(email: string): Promise<User | null> {
+    const emailTrim = trimEmail(email);
+    return this.userRepository.findByEmail(emailTrim);
   }
 }

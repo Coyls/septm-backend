@@ -1,5 +1,3 @@
-// !! MODIFIER PAR LECTURE DES COOKIE
-
 import {
   CanActivate,
   ExecutionContext,
@@ -10,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { JwtPayload } from '../../common/types/jwt-payload.interface';
 
+// !! MODIFIER PAR LECTURE DES COOKIE
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(private jwtService: JwtService) {}
@@ -25,7 +24,7 @@ export class AuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-      request.user = payload;
+      // request.user = payload; // !! TODO: FIX
     } catch {
       throw new UnauthorizedException();
     }

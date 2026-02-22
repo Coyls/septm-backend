@@ -1,0 +1,4 @@
+export const ENV_DEFAULTS = {
+  JWT_ACCESS_EXPIRES_IN: 15 * 60, // seconds
+  JWT_REFRESH_EXPIRES_IN: 30 * 24 * 60 * 60, // seconds
+} as const;

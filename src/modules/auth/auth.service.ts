@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { nanoid } from 'nanoid';
-import crypto from 'node:crypto';
+import { addDays } from 'src/common/utils/date';
+import { generateId } from 'src/common/utils/ids';
 import { getEnv } from 'src/config/env.schema';
-import { PrismaService } from 'src/prisma.service';
-import { CONSTS_AUTH } from '../../config/constants/auth.const';
+import { PasswordHasherService } from '../security/password-hasher.service';
+import { TokenHasherService } from '../security/token-hasher.service';
 import { UserService } from '../user/user.service';
 import { SignUpRequestDto } from './dto/signup.request.dto';
-import { PasswordHasherService } from './password-hasher.service';
+import { RefreshTokenRepository } from './refresh-token.repository';
 
 export type AccessTokenPayload = {
   sub: string;
@@ -18,50 +18,39 @@ export type AccessTokenPayload = {
 export class AuthService {
   private refreshTokenHashSecret: string;
   private jwtRefreshSecret: string;
-  private jwtRefreshExpiresIn: number;
-  private readonly CONSTS_AUTH = CONSTS_AUTH;
-  private readonly DAYS_IN_MONTH = 30;
+  private refreshTtlSeconds: number;
 
   constructor(
     private userService: UserService,
     private passwordHasher: PasswordHasherService,
     private jwtService: JwtService,
-    private prisma: PrismaService,
     private config: ConfigService,
+    private refreshTokenRepository: RefreshTokenRepository,
+    private tokenHasherService: TokenHasherService,
   ) {
     this.refreshTokenHashSecret = getEnv(
       this.config,
       'REFRESH_TOKEN_HASH_SECRET',
     );
     this.jwtRefreshSecret = getEnv(this.config, 'JWT_REFRESH_SECRET');
-    this.jwtRefreshExpiresIn =
-      getEnv(this.config, 'JWT_REFRESH_EXPIRES_IN') ??
-      this.CONSTS_AUTH.cookies.refreshToken.options.expireIn;
+    this.refreshTtlSeconds = getEnv(config, 'JWT_REFRESH_EXPIRES_IN');
   }
 
   async signUp({ email, password }: SignUpRequestDto) {
-    const trimedEmail = this.trimEmail(email);
     const passwordHash = await this.passwordHasher.hashPassword(password);
-
-    // TODO: Ajouter la gestion des erreur !!
-    const user = await this.prisma.user.create({
-      data: {
-        email: trimedEmail,
-        passwordHash: passwordHash,
-      },
-      select: {
-        id: true,
-      },
+    const userId = await this.userService.createLocalUser({
+      email,
+      passwordHash,
     });
 
-    return await this.signIn(user.id);
+    return this.signIn(userId);
   }
 
   async validateUser(
     email: string,
     inputPassword: string,
   ): Promise<string | null> {
-    const user = await this.userService.findUserByEmail(this.trimEmail(email));
+    const user = await this.userService.findUserByEmail(email);
 
     if (!user?.passwordHash) return null;
 
@@ -80,25 +69,23 @@ export class AuthService {
     access_token: string;
     refresh_token: string;
   }> {
-    const sid = this.generateId();
+    const sid = generateId();
 
     const accessToken = await this.signAccessToken(userId);
-    const refreshToken = await this.signRefressToken(userId, sid);
+    const refreshToken = await this.signRefreshToken(userId, sid);
 
-    const tokenHash = this.hashRefreshToken(
+    const tokenHash = this.tokenHasherService.hashToken(
       refreshToken,
       this.refreshTokenHashSecret,
     );
 
-    const expiresAt = this.addDays(new Date(), this.DAYS_IN_MONTH);
+    const expiresAt = addDays(new Date(), this.refreshTtlSeconds * 1000);
 
-    await this.prisma.refreshToken.create({
-      data: {
-        id: sid,
-        userId,
-        tokenHash,
-        expiresAt,
-      },
+    await this.refreshTokenRepository.create({
+      id: sid,
+      userId,
+      tokenHash,
+      expiresAt,
     });
 
     return {
@@ -113,7 +100,7 @@ export class AuthService {
       const payload: { sid: string } = await this.jwtService.verifyAsync(
         refresh,
         {
-          secret: getEnv(this.config, 'JWT_REFRESH_SECRET'),
+          secret: this.jwtRefreshSecret,
         },
       );
 
@@ -125,38 +112,19 @@ export class AuthService {
 
   private async signAccessToken(userId: string): Promise<string> {
     const payload: AccessTokenPayload = { sub: userId };
-    return await this.jwtService.signAsync(payload);
+    return this.jwtService.signAsync(payload);
   }
 
-  private async signRefressToken(userId: string, sid: string): Promise<string> {
-    return await this.jwtService.signAsync(
+  private async signRefreshToken(userId: string, sid: string): Promise<string> {
+    return this.jwtService.signAsync(
       { sub: userId, sid },
       {
         secret: this.jwtRefreshSecret,
-        expiresIn: this.jwtRefreshExpiresIn, // ! second
       },
     );
   }
 
-  private hashRefreshToken(token: string, secret: string): string {
-    return crypto.createHmac('sha256', secret).update(token).digest('hex');
-  }
-
   private async revokeRefreshToken(sid: string) {
-    await this.prisma.refreshToken.deleteMany({ where: { id: sid } });
-  }
-
-  private addDays(date: Date, days: number): Date {
-    const result = new Date(date);
-    result.setDate(result.getDate() + days);
-    return result;
-  }
-
-  private trimEmail(email: string): string {
-    return email.trim().toLocaleLowerCase();
-  }
-
-  private generateId(): string {
-    return nanoid(this.CONSTS_AUTH.nanoidSize);
+    await this.refreshTokenRepository.revoke(sid);
   }
 }

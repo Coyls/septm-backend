@@ -1,6 +1,6 @@
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
-import { CONSTS_AUTH } from './constants/auth.const';
+import { ENV_DEFAULTS } from './env.defaults';
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
@@ -8,14 +8,18 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
 
   JWT_ACCESS_SECRET: z.string().min(1),
-  JWT_ACCESS_EXPIRES_IN: z
+  JWT_ACCESS_EXPIRES_IN: z.coerce
     .number()
-    .default(CONSTS_AUTH.cookies.accessToken.options.expireIn), // 15m
+    .int()
+    .positive()
+    .default(ENV_DEFAULTS.JWT_ACCESS_EXPIRES_IN),
 
   JWT_REFRESH_SECRET: z.string().min(1),
-  JWT_REFRESH_EXPIRES_IN: z
+  JWT_REFRESH_EXPIRES_IN: z.coerce
     .number()
-    .default(CONSTS_AUTH.cookies.refreshToken.options.expireIn), // 30d
+    .int()
+    .positive()
+    .default(ENV_DEFAULTS.JWT_REFRESH_EXPIRES_IN),
   REFRESH_TOKEN_HASH_SECRET: z.string().min(1),
 
   JWT_ISSUER: z.string().min(1),
