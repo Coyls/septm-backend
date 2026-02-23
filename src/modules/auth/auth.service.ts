@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { addDays } from 'src/common/utils/date';
 import { generateId } from 'src/common/utils/ids';
 import { getEnv } from 'src/config/env.schema';
 import { PasswordHasherService } from '../security/password-hasher.service';
@@ -59,9 +58,11 @@ export class AuthService {
       inputPassword,
     );
 
-    if (!ok) return null;
+    if (ok) {
+      return user.id;
+    }
 
-    return user.id;
+    return null;
   }
 
   async signIn(userId: string): Promise<{
@@ -79,8 +80,9 @@ export class AuthService {
       this.refreshTokenHashSecret,
     );
 
-    const expiresAt = addDays(new Date(), this.refreshTtlSeconds * 1000);
+    const expiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
 
+    // TODO: Utiliser cette endroit comme exemple pour la gestion d'erreur
     await this.refreshTokenRepository.create({
       id: sid,
       userId,

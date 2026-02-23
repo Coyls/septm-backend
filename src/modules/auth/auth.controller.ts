@@ -8,11 +8,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { Public } from 'src/common/decorators/public.decorator';
 import type { RequestWithUser } from '../../common/types/express';
 import { AuthService } from './auth.service';
 import { CookieService } from './cookie.service';
 import { SignUpRequestDto } from './dto/signup.request.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import type { AuthUser } from './types/auth-user.type';
 
@@ -23,12 +23,13 @@ export class AuthController {
     private readonly cookieService: CookieService,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@Req() req: RequestWithUser): { user: AuthUser } {
     return { user: req.user };
   }
 
+  @Public()
   @Post('signup')
   async signup(
     @Body() data: SignUpRequestDto,
@@ -43,6 +44,7 @@ export class AuthController {
     return true;
   }
 
+  @Public()
   @UseGuards(LocalAuthGuard)
   @Post('signin')
   async signin(
@@ -52,6 +54,7 @@ export class AuthController {
     const { access_token, refresh_token } = await this.authService.signIn(
       req.user.userId,
     );
+
     this.cookieService.setAuthCookies(res, {
       access_token,
       refresh_token,
@@ -60,6 +63,7 @@ export class AuthController {
     return true;
   }
 
+  @Public()
   @Post('refresh/signout')
   async signout(
     @Req() req: Request,
