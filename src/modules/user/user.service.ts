@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { User } from 'prisma/generated/client';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { Prisma, User } from 'prisma/generated/client';
 import { trimEmail } from 'src/common/utils/email';
 import { UserRepository } from './user.repository';
 
@@ -14,12 +14,24 @@ export class UserService {
   }) {
     const { email, ...rest } = params;
     const emailTrim = trimEmail(email);
-    // TODO: implement error handling email already exist
-    const user = await this.userRepository.createWithPasswordHash({
-      email: emailTrim,
-      ...rest,
-    });
-    return user.id;
+
+    try {
+      const user = await this.userRepository.createWithPasswordHash({
+        email: emailTrim,
+        ...rest,
+      });
+      return user.id;
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      ) {
+        throw new ConflictException({
+          code: 'EMAIL_ALREADY_USED',
+          message: 'This email is already used',
+        });
+      }
+    }
   }
 
   findUserByEmail(email: string): Promise<User | null> {
