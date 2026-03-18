@@ -22,6 +22,7 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.use(cookieParser());
   app.enableShutdownHooks();
+  app.enableCors();
   await app.listen(process.env.PORT ?? 3000);
 }
 
