@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { generateId } from 'src/common/utils/ids';
@@ -41,6 +41,10 @@ export class AuthService {
       email,
       passwordHash,
     });
+
+    if (userId === undefined) {
+      throw new InternalServerErrorException();
+    }
 
     return this.signIn(userId);
   }

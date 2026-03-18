@@ -10,6 +10,13 @@ post {
   auth: inherit
 }
 
+script:post-response {
+  const body = res.getBody()
+  if (typeof body === "boolean") {
+    bru.setEnvVar("csrf_token", "")
+  }
+}
+
 settings {
   encodeUrl: true
   timeout: 0

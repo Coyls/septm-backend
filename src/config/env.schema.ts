@@ -24,6 +24,13 @@ export const envSchema = z.object({
 
   JWT_ISSUER: z.string().min(1),
   JWT_AUDIENCE: z.string().min(1),
+
+  CSRF_SECRET: z.string().min(1),
+  CRCF_EXPIRES_IN: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(ENV_DEFAULTS.CRCF_EXPIRES_IN),
 });
 
 export const validate = (config: Record<string, unknown>) => {

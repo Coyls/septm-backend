@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
+import { SESSION_ID_COOKIE } from 'src/common/middleware/session-id/session-id.middleware';
+import { CSRF_COOKIE_NAME } from 'src/common/security/csrf';
 import { AUTH_COOKIES } from 'src/config/constants/auth.const';
 import { ACCESS_COOKIE_OPTIONS, REFRESH_COOKIE_OPTIONS } from './auth.tokens';
 
@@ -37,6 +39,11 @@ export class CookieService {
     res.clearCookie(AUTH_COOKIES.refresh.name, {
       path: AUTH_COOKIES.refresh.path,
     });
+  }
+
+  clearCsrfCookies(res: Response): void {
+    res.clearCookie(SESSION_ID_COOKIE, { path: '/' });
+    res.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
   }
 
   getAccessTokenFromRequest(req: Request): string | undefined {

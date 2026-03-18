@@ -1,0 +1,21 @@
+meta {
+  name: csrf
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/csrf
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const body = await res.getBody()
+  await bru.setEnvVar("csrf_token", body.csrfToken)
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

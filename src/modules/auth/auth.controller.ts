@@ -77,6 +77,7 @@ export class AuthController {
 
     await this.authService.signOut(refresh);
     this.cookieService.clearAuthCookies(res);
+    this.cookieService.clearCsrfCookies(res);
 
     return true;
   }
