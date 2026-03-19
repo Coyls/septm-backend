@@ -7,6 +7,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { Public } from 'src/common/decorators/public.decorator';
 import type { RequestWithUser } from '../../common/types/express';
@@ -23,13 +24,13 @@ export class AuthController {
     private readonly cookieService: CookieService,
   ) {}
 
-  // @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@Req() req: RequestWithUser): { user: AuthUser } {
     return { user: req.user };
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('signup')
   async signup(
     @Body() data: SignUpRequestDto,
@@ -46,6 +47,7 @@ export class AuthController {
 
   @Public()
   @UseGuards(LocalAuthGuard)
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('signin')
   async signin(
     @Req() req: RequestWithUser,
