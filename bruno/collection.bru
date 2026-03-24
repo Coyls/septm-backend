@@ -5,3 +5,13 @@ headers {
 auth {
   mode: none
 }
+
+script:pre-request {
+  if (req.url !== "{{base_url}}/csrf") {
+    const res = await bru.runRequest("csrf")
+  }
+  
+  
+  
+  
+}
