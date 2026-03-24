@@ -7,11 +7,37 @@ auth {
 }
 
 script:pre-request {
-  if (req.url !== "{{base_url}}/csrf") {
-    const res = await bru.runRequest("csrf")
+  const jar = bru.cookies.jar();
+  
+  const requestName = req.getName?.() || "";
+  const internalRequests = ["csrf", "auth/refresh"];
+  
+  // verrou anti-réentrance
+  const isRunningInternalFlow = bru.getVar("internal_flow_running") === "true";
+  
+  if (isRunningInternalFlow) {
+    return;
   }
   
+  if (internalRequests.includes(requestName)) {
+    return;
+  }
   
+  try {
+    bru.setVar("internal_flow_running", "true");
   
+    await bru.runRequest("csrf");
   
+    const accessToken = await jar.getCookie("http://localhost:3000/", "access_token");
+    const refreshToken = await jar.getCookie(
+      "http://localhost:3000/api/v1/auth/refresh",
+      "refresh_token"
+    );
+  
+    if (!accessToken && refreshToken) {
+      await bru.runRequest("auth/refresh");
+    }
+  } finally {
+    bru.setVar("internal_flow_running", "false");
+  }
 }
