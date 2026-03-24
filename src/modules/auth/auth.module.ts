@@ -15,6 +15,7 @@ import { CookieService } from './cookie.service';
 import { RefreshTokenRepository } from './refresh-token.repository';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
+import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { LocalStrategy } from './strategies/local.strategy';
     CookieService,
     LocalStrategy,
     JwtStrategy,
+    RefreshTokenStrategy,
     RefreshTokenRepository,
     {
       provide: ACCESS_COOKIE_OPTIONS,

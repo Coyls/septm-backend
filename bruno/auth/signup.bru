@@ -17,6 +17,14 @@ body:json {
   }
 }
 
+script:post-response {
+  const body = await res.getBody()
+  if (body.userId) {
+    await bru.setEnvVar("me", body.userId)  
+  }
+  
+}
+
 settings {
   encodeUrl: true
   timeout: 0

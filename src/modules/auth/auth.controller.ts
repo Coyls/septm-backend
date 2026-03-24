@@ -10,11 +10,15 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { Public } from 'src/common/decorators/public.decorator';
-import type { RequestWithUser } from '../../common/types/express';
+import type {
+  RequestWithUser,
+  RequestWithUserAndRefreshToken,
+} from '../../common/types/express';
 import { AuthService } from './auth.service';
 import { CookieService } from './cookie.service';
 import { SignUpRequestDto } from './dto/signup.request.dto';
 import { LocalAuthGuard } from './guards/local-auth.guard';
+import { RefreshAuthGuard } from './guards/refresh-auth.guard';
 import type { AuthUser } from './types/auth-user.type';
 
 @Controller('auth')
@@ -36,13 +40,34 @@ export class AuthController {
     @Body() data: SignUpRequestDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { access_token, refresh_token } = await this.authService.signUp(data);
+    const { access_token, refresh_token, userId } =
+      await this.authService.signUp(data);
     this.cookieService.setAuthCookies(res, {
       access_token,
       refresh_token,
     });
 
-    return true;
+    return { userId };
+  }
+
+  @Public()
+  @UseGuards(RefreshAuthGuard)
+  @Post('refresh')
+  async refresh(
+    @Req() req: RequestWithUserAndRefreshToken,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const userId = req.user.userId;
+    const refreshToken = req.refreshToken;
+
+    const { access_token, refresh_token } = await this.authService.refresh(
+      userId,
+      refreshToken,
+    );
+
+    this.cookieService.setAuthCookies(res, { access_token, refresh_token });
+
+    return { success: true };
   }
 
   @Public()
@@ -53,16 +78,15 @@ export class AuthController {
     @Req() req: RequestWithUser,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { access_token, refresh_token } = await this.authService.signIn(
-      req.user.userId,
-    );
+    const { access_token, refresh_token, userId } =
+      await this.authService.signIn(req.user.userId);
 
     this.cookieService.setAuthCookies(res, {
       access_token,
       refresh_token,
     });
 
-    return true;
+    return { userId };
   }
 
   @Public()

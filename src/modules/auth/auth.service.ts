@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { generateId } from 'src/common/utils/ids';
@@ -8,13 +12,14 @@ import { TokenHasherService } from '../security/token-hasher.service';
 import { UserService } from '../user/user.service';
 import { SignUpRequestDto } from './dto/signup.request.dto';
 import { RefreshTokenRepository } from './refresh-token.repository';
-
-export type AccessTokenPayload = {
-  sub: string;
-};
+import {
+  AccessTokenPayload,
+  RefreshTokenPayload,
+} from './types/tokens-payload.type';
 
 @Injectable()
 export class AuthService {
+  private accessTtlSeconds: number;
   private refreshTokenHashSecret: string;
   private jwtRefreshSecret: string;
   private refreshTtlSeconds: number;
@@ -27,6 +32,7 @@ export class AuthService {
     private refreshTokenRepository: RefreshTokenRepository,
     private tokenHasherService: TokenHasherService,
   ) {
+    this.accessTtlSeconds = getEnv(this.config, 'JWT_ACCESS_EXPIRES_IN');
     this.refreshTokenHashSecret = getEnv(
       this.config,
       'REFRESH_TOKEN_HASH_SECRET',
@@ -86,9 +92,8 @@ export class AuthService {
 
     const expiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
 
-    // TODO: Utiliser cette endroit comme exemple pour la gestion d'erreur
     await this.refreshTokenRepository.create({
-      id: sid,
+      sid: sid,
       userId,
       tokenHash,
       expiresAt,
@@ -116,18 +121,111 @@ export class AuthService {
     }
   }
 
-  private async signAccessToken(userId: string): Promise<string> {
-    const payload: AccessTokenPayload = { sub: userId };
-    return this.jwtService.signAsync(payload);
+  async refresh(userId: string, currentRefreshToken: string) {
+    const isValid = await this.validateRefreshToken(currentRefreshToken);
+
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const sid = generateId();
+
+    const accessToken = await this.signAccessToken(userId);
+    const refreshToken = await this.signRefreshToken(userId, sid);
+
+    await this.rotateRefreshToken({
+      userId,
+      oldSessionSid: isValid.sessionId,
+      newSid: sid,
+      newRawRefreshToken: refreshToken,
+    });
+
+    return {
+      userId,
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    };
   }
 
-  private async signRefreshToken(userId: string, sid: string): Promise<string> {
-    return this.jwtService.signAsync(
-      { sub: userId, sid },
+  async validateRefreshToken(rawRefreshToken: string) {
+    const payload: RefreshTokenPayload = await this.jwtService.verifyAsync(
+      rawRefreshToken,
       {
         secret: this.jwtRefreshSecret,
       },
     );
+
+    const session = await this.refreshTokenRepository.findById(payload.sid);
+
+    if (!session) {
+      throw new UnauthorizedException('Session not found');
+    }
+
+    if (session.userId !== payload.sub) {
+      throw new UnauthorizedException('Invalid session owner');
+    }
+
+    if (session.revokedAt) {
+      throw new UnauthorizedException('Session revoked');
+    }
+
+    const matches = this.tokenHasherService.verifyToken(
+      rawRefreshToken,
+      this.refreshTokenHashSecret,
+      session.tokenHash,
+    );
+
+    if (!matches) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    return {
+      userId: payload.sub,
+      sessionId: payload.sid,
+    };
+  }
+
+  async rotateRefreshToken({
+    userId,
+    oldSessionSid,
+    newSid,
+    newRawRefreshToken,
+  }: {
+    newSid: string;
+    userId: string;
+    oldSessionSid: string;
+    newRawRefreshToken: string;
+  }) {
+    const tokenHash = this.tokenHasherService.hashToken(
+      newRawRefreshToken,
+      this.refreshTokenHashSecret,
+    );
+
+    const expiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
+
+    await this.refreshTokenRepository.create({
+      sid: newSid,
+      userId,
+      tokenHash,
+      expiresAt,
+    });
+
+    await this.refreshTokenRepository.revoke(oldSessionSid);
+  }
+
+  private async signAccessToken(userId: string): Promise<string> {
+    const payload: AccessTokenPayload = { sub: userId };
+    return this.jwtService.signAsync(payload, {
+      expiresIn: this.accessTtlSeconds,
+    });
+  }
+
+  private async signRefreshToken(userId: string, sid: string): Promise<string> {
+    const payload: RefreshTokenPayload = { sub: userId, sid };
+    return this.jwtService.signAsync(payload, {
+      secret: this.jwtRefreshSecret,
+      expiresIn: this.refreshTtlSeconds,
+    });
   }
 
   private async revokeRefreshToken(sid: string) {

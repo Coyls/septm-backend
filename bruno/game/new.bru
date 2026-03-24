@@ -1,0 +1,45 @@
+meta {
+  name: new
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/game
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "createdByUserId": "{{me}}",
+    "extensionIds": [
+      "VANILLA"
+    ],
+    "players": [
+      {
+        "userId": "{{me}}",
+        "name": "Alice",
+        "wonderId": "OLYMPIA",
+        "wonderSide": "A"
+      },
+      {
+        "email": "bob@example.com",
+        "name": "Bob",
+        "wonderId": "EPHESOS",
+        "wonderSide": "B"
+      },
+      {
+        "email": "charlie@example.com",
+        "name": "Charlie",
+        "wonderId": "GIZAH",
+        "wonderSide": "A"
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

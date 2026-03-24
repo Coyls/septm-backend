@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { SecurityModule } from './modules/security/security.module';
 import { UserModule } from './modules/user/user.module';
+import { GameModule } from './modules/game/game.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { UserModule } from './modules/user/user.module';
     UserModule,
     AuthModule,
     SecurityModule,
+    GameModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,4 +1,12 @@
 model Player {
+  /// Invariant métier :
+  /// Un Player représente soit :
+  /// - un joueur connu, rattaché à un User via userId
+  /// - un joueur invité, identifié par email
+  ///
+  /// userId et unknownEmail sont optionnels individuellement,
+  /// mais au moins l'un des deux doit être renseigné.
+
   id           String   @id @default(nanoid(21))
   name         String
   user         User?    @relation(fields: [userId], references: [id])

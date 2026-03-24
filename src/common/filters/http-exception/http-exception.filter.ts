@@ -47,6 +47,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
     const timestamp = new Date().toISOString();
+    const isDev = process.env.NODE_ENV !== 'production';
 
     const {
       statusCode,
@@ -73,6 +74,39 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: req.originalUrl ?? req.url,
       timestamp,
     };
+
+    if (isDev) {
+      const stack = exception instanceof Error ? exception.stack : undefined;
+      const baseLog = {
+        requestId: req.requestId,
+        method: req.method,
+        path: req.originalUrl ?? req.url,
+        statusCode,
+        details: payloadMessages,
+      };
+
+      if (exception instanceof HttpException) {
+        console.error('[HttpExceptionFilter][HttpException]', {
+          ...baseLog,
+          exceptionName: exception.name,
+          exceptionMessage: exception.message,
+          response: exception.getResponse(),
+          stack,
+        });
+      } else if (exception instanceof Error) {
+        console.error('[HttpExceptionFilter][UnknownError]', {
+          ...baseLog,
+          exceptionName: exception.name,
+          exceptionMessage: exception.message,
+          stack,
+        });
+      } else {
+        console.error('[HttpExceptionFilter][UnknownThrownValue]', {
+          ...baseLog,
+          thrown: exception,
+        });
+      }
+    }
 
     res.status(statusCode).json(body);
   }

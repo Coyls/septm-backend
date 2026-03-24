@@ -6,12 +6,12 @@ export class RefreshTokenRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(params: {
-    id: string;
+    sid: string;
     userId: string;
     tokenHash: string;
     expiresAt: Date;
   }) {
-    const { id, userId, tokenHash, expiresAt } = params;
+    const { sid: id, userId, tokenHash, expiresAt } = params;
     return this.prisma.refreshToken.create({
       data: {
         id,
@@ -22,7 +22,11 @@ export class RefreshTokenRepository {
     });
   }
 
-  async revoke(id: string) {
-    return this.prisma.refreshToken.deleteMany({ where: { id } });
+  async revoke(sid: string) {
+    return this.prisma.refreshToken.deleteMany({ where: { id: sid } });
+  }
+
+  async findById(sid: string) {
+    return this.prisma.refreshToken.findFirst({ where: { id: sid } });
   }
 }
