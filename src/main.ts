@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -9,14 +9,13 @@ import { csrf } from './common/security/csrf';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const logger = new Logger('HttpExceptionFilter');
 
   app.use(helmet());
   app.use(cookieParser());
   app.use(sessionIdMiddleware);
 
-  const {
-    doubleCsrfProtection, // This is the default CSRF protection middleware.
-  } = csrf;
+  const { doubleCsrfProtection } = csrf;
   app.use(doubleCsrfProtection);
 
   app.setGlobalPrefix('api/v1', { exclude: ['/health'] });
@@ -28,13 +27,16 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalFilters(new HttpExceptionFilter(logger));
   app.enableShutdownHooks();
   app.enableCors({ credentials: true });
   await app.listen(process.env.PORT ?? 3000);
 }
 
+const bootstrapLogger = new Logger('Bootstrap');
+
 bootstrap().catch((err) => {
-  console.error('Application failed to start:', err);
+  const stack = err instanceof Error ? err.stack : undefined;
+  bootstrapLogger.error('Application failed to start', stack);
   process.exit(1);
 });

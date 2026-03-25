@@ -1,9 +1,10 @@
-import type { ArgumentsHost } from '@nestjs/common';
+import type { ArgumentsHost, LoggerService } from '@nestjs/common';
 import {
   Catch,
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import {
@@ -18,6 +19,14 @@ type Payload = string | object | undefined;
 
 type ObjectPayloadWithMessage = { message?: string | string[] };
 
+const safeStringify = (value: unknown): string => {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+};
+
 const getMessagePayload = (payload: Payload): string[] => {
   switch (typeof payload) {
     case 'object': {
@@ -28,6 +37,12 @@ const getMessagePayload = (payload: Payload): string[] => {
     }
     case 'string':
       return [payload];
+    case 'number':
+    case 'bigint':
+    case 'boolean':
+    case 'symbol':
+    case 'undefined':
+    case 'function':
     default:
       return [];
   }
@@ -40,8 +55,15 @@ const getErrorMessage = (statusCode: HttpStatus): ErrorMessage => {
   return ERROR_MESSAGE.GENERIC;
 };
 
+// TODO: Create specific filter to Domain and simplify logic
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  constructor(
+    private readonly logger: LoggerService = new Logger(
+      HttpExceptionFilter.name,
+    ),
+  ) {}
+
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const req = ctx.getRequest<Request>();
@@ -75,6 +97,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       timestamp,
     };
 
+    // TODO: Rework logging method
     if (isDev) {
       const stack = exception instanceof Error ? exception.stack : undefined;
       const baseLog = {
@@ -86,25 +109,37 @@ export class HttpExceptionFilter implements ExceptionFilter {
       };
 
       if (exception instanceof HttpException) {
-        console.error('[HttpExceptionFilter][HttpException]', {
-          ...baseLog,
-          exceptionName: exception.name,
-          exceptionMessage: exception.message,
-          response: exception.getResponse(),
+        this.logger.error(
+          safeStringify({
+            ...baseLog,
+            exceptionName: exception.name,
+            exceptionMessage: exception.message,
+            response: exception.getResponse(),
+            stack,
+          }),
           stack,
-        });
+          'HttpExceptionFilter',
+        );
       } else if (exception instanceof Error) {
-        console.error('[HttpExceptionFilter][UnknownError]', {
-          ...baseLog,
-          exceptionName: exception.name,
-          exceptionMessage: exception.message,
+        this.logger.error(
+          safeStringify({
+            ...baseLog,
+            exceptionName: exception.name,
+            exceptionMessage: exception.message,
+            stack,
+          }),
           stack,
-        });
+          'HttpExceptionFilter',
+        );
       } else {
-        console.error('[HttpExceptionFilter][UnknownThrownValue]', {
-          ...baseLog,
-          thrown: exception,
-        });
+        this.logger.error(
+          safeStringify({
+            ...baseLog,
+            thrown: exception,
+          }),
+          undefined,
+          'HttpExceptionFilter',
+        );
       }
     }
 
