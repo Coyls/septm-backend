@@ -1,34 +1,78 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { FriendRequestService } from './friend-request.service';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+} from '@nestjs/common';
+import type { RequestWithUser } from '../../common/types/express';
 import { CreateFriendRequestDto } from './dto/create-friend-request.dto';
-import { UpdateFriendRequestDto } from './dto/update-friend-request.dto';
+import { FriendRequestService } from './friend-request.service';
 
 @Controller('friend-request')
 export class FriendRequestController {
   constructor(private readonly friendRequestService: FriendRequestService) {}
 
-  @Post()
-  create(@Body() createFriendRequestDto: CreateFriendRequestDto) {
-    return this.friendRequestService.create(createFriendRequestDto);
+  @Post('invite')
+  sendRequest(
+    @Req() req: RequestWithUser,
+    @Body() createFriendRequestDto: CreateFriendRequestDto,
+  ) {
+    return this.friendRequestService.sendRequest(
+      req.user.userId,
+      createFriendRequestDto,
+    );
   }
 
-  @Get()
-  findAll() {
-    return this.friendRequestService.findAll();
+  @Get('received')
+  getReceived(@Req() req: RequestWithUser) {
+    return this.friendRequestService.getReceivedRequests(req.user.userId);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.friendRequestService.findOne(+id);
+  @Get('sent')
+  getSent(@Req() req: RequestWithUser) {
+    return this.friendRequestService.getSentRequests(req.user.userId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateFriendRequestDto: UpdateFriendRequestDto) {
-    return this.friendRequestService.update(+id, updateFriendRequestDto);
+  @Get('friends')
+  getFriends(@Req() req: RequestWithUser) {
+    return this.friendRequestService.getFriends(req.user.userId);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.friendRequestService.remove(+id);
+  @Get('status/:targetUserId')
+  getStatus(
+    @Req() req: RequestWithUser,
+    @Param('targetUserId') targetUserId: string,
+  ) {
+    return this.friendRequestService.getRelationshipStatus(
+      req.user.userId,
+      targetUserId,
+    );
+  }
+
+  @Patch(':senderId/accept')
+  accept(@Req() req: RequestWithUser, @Param('senderId') senderId: string) {
+    return this.friendRequestService.acceptRequest(req.user.userId, senderId);
+  }
+
+  @Delete(':senderId/reject')
+  reject(@Req() req: RequestWithUser, @Param('senderId') senderId: string) {
+    return this.friendRequestService.rejectRequest(req.user.userId, senderId);
+  }
+
+  @Delete(':receiverId/cancel')
+  cancel(@Req() req: RequestWithUser, @Param('receiverId') receiverId: string) {
+    return this.friendRequestService.cancelRequest(req.user.userId, receiverId);
+  }
+
+  @Delete('friends/:friendId')
+  removeFriend(
+    @Req() req: RequestWithUser,
+    @Param('friendId') friendId: string,
+  ) {
+    return this.friendRequestService.removeFriend(req.user.userId, friendId);
   }
 }

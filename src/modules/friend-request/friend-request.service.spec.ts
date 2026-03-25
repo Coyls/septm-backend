@@ -1,15 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { FriendRequestService } from './friend-request.service';
 
 describe('FriendRequestService', () => {
   let service: FriendRequestService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [FriendRequestService],
-    }).compile();
-
-    service = module.get<FriendRequestService>(FriendRequestService);
+  beforeEach(() => {
+    service = new FriendRequestService({} as never);
   });
 
   it('should be defined', () => {
