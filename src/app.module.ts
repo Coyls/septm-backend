@@ -12,6 +12,7 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { SecurityModule } from './modules/security/security.module';
 import { UserModule } from './modules/user/user.module';
 import { GameModule } from './modules/game/game.module';
+import { FriendRequestModule } from './modules/friend-request/friend-request.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { GameModule } from './modules/game/game.module';
     AuthModule,
     SecurityModule,
     GameModule,
+    FriendRequestModule,
   ],
   controllers: [AppController],
   providers: [
