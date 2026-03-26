@@ -13,6 +13,7 @@ import { SecurityModule } from './modules/security/security.module';
 import { UserModule } from './modules/user/user.module';
 import { GameModule } from './modules/game/game.module';
 import { FriendRequestModule } from './modules/friend-request/friend-request.module';
+import { StatisticModule } from './modules/statistic/statistic.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { FriendRequestModule } from './modules/friend-request/friend-request.mod
     SecurityModule,
     GameModule,
     FriendRequestModule,
+    StatisticModule,
   ],
   controllers: [AppController],
   providers: [

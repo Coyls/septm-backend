@@ -15,6 +15,7 @@ The goal is to quickly answer:
 - `architecture.md`: high-level backend architecture (NestJS modules, layers, database)
 - `architecture/prisma.md`: detailed Prisma and database conventions
 - `api.md`: API conventions (base URL, auth, pagination, errors)
+- `statistics.md`: statistics endpoints payload reference and chart recommendations
 - `adr/`: Architecture Decision Records (ADRs), one file per important decision
 - `runbook.md`: how to operate and debug the service (logs, env vars, common issues)
 
