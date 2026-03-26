@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { ExtensionId } from 'prisma/generated/client';
+import {
+  ExtensionId,
+  GameStatus,
+  PointTypeId,
+  Prisma,
+} from 'prisma/generated/client';
 import { PrismaService } from 'src/prisma.service';
 import { GamePlayer } from '../domains/game-player.factory';
+import { withVanillaExtension } from '../game.utils';
 
 @Injectable()
 export class GameRepository {
@@ -16,7 +22,7 @@ export class GameRepository {
     extensionIds: ExtensionId[];
     gamePlayers: GamePlayer[];
   }) {
-    const extensionIdsWithVanilla = [ExtensionId.VANILLA, ...extensionIds];
+    const extensionIdsWithVanilla = withVanillaExtension(extensionIds);
 
     return this.prisma.game.create({
       data: {
@@ -40,6 +46,97 @@ export class GameRepository {
             })),
           },
         },
+      },
+    });
+  }
+
+  findGameForScoring(gameId: string) {
+    return this.prisma.game.findUnique({
+      where: { id: gameId },
+      select: {
+        id: true,
+        status: true,
+        players: {
+          select: {
+            id: true,
+          },
+        },
+        gameExtensions: {
+          select: {
+            extensionId: true,
+          },
+        },
+      },
+    });
+  }
+
+  findAllowedPointTypeIdsByExtensionIds(extensionIds: ExtensionId[]) {
+    return this.prisma.pointType.findMany({
+      where: {
+        extensionId: {
+          in: extensionIds,
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async upsertScoresAndFinalizeGame({
+    gameId,
+    players,
+  }: {
+    gameId: string;
+    players: {
+      playerId: string;
+      coins: number;
+      points: { pointTypeId: PointTypeId; points: number }[];
+    }[];
+  }) {
+    const tx: Prisma.PrismaPromise<unknown>[] = [];
+
+    tx.push(
+      this.prisma.point.deleteMany({
+        where: { playerId: { in: players.map((player) => player.playerId) } },
+      }),
+    );
+
+    for (const player of players) {
+      tx.push(
+        this.prisma.player.update({
+          where: { id: player.playerId },
+          data: { coins: player.coins },
+        }),
+      );
+
+      if (player.points.length > 0) {
+        tx.push(
+          this.prisma.point.createMany({
+            data: player.points.map((point) => ({
+              playerId: player.playerId,
+              pointTypeId: point.pointTypeId,
+              points: point.points,
+            })),
+          }),
+        );
+      }
+    }
+
+    tx.push(
+      this.prisma.game.update({
+        where: { id: gameId },
+        data: { status: GameStatus.FINISHED },
+      }),
+    );
+
+    await this.prisma.$transaction(tx);
+
+    return this.prisma.game.findUnique({
+      where: { id: gameId },
+      select: {
+        id: true,
+        status: true,
       },
     });
   }
