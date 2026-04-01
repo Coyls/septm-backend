@@ -2,41 +2,68 @@ import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { ENV_DEFAULTS } from './env.defaults';
 
-export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production']).default('development'),
+const PLACEHOLDER_PATTERNS = ['change-me', 'dev-only'];
+const PRODUCTION_SECRETS: Array<
+  | 'JWT_ACCESS_SECRET'
+  | 'JWT_REFRESH_SECRET'
+  | 'REFRESH_TOKEN_HASH_SECRET'
+  | 'CSRF_SECRET'
+> = [
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'REFRESH_TOKEN_HASH_SECRET',
+  'CSRF_SECRET',
+];
 
-  DATABASE_URL: z.string().min(1),
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production']).default('development'),
 
-  JWT_ACCESS_SECRET: z.string().min(1),
-  JWT_ACCESS_EXPIRES_IN: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(ENV_DEFAULTS.JWT_ACCESS_EXPIRES_IN),
+    DATABASE_URL: z.string().min(1),
 
-  JWT_REFRESH_SECRET: z.string().min(1),
-  JWT_REFRESH_EXPIRES_IN: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(ENV_DEFAULTS.JWT_REFRESH_EXPIRES_IN),
-  REFRESH_TOKEN_HASH_SECRET: z.string().min(1),
+    JWT_ACCESS_SECRET: z.string().min(1),
+    JWT_ACCESS_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.JWT_ACCESS_EXPIRES_IN),
 
-  JWT_ISSUER: z.string().min(1),
-  JWT_AUDIENCE: z.string().min(1),
+    JWT_REFRESH_SECRET: z.string().min(1),
+    JWT_REFRESH_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.JWT_REFRESH_EXPIRES_IN),
+    REFRESH_TOKEN_HASH_SECRET: z.string().min(1),
 
-  CORS_ORIGINS: z
-    .string()
-    .min(1)
-    .transform((val) => val.split(',').map((o) => o.trim())),
+    JWT_ISSUER: z.string().min(1),
+    JWT_AUDIENCE: z.string().min(1),
 
-  CSRF_SECRET: z.string().min(1),
-  CRCF_EXPIRES_IN: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(ENV_DEFAULTS.CRCF_EXPIRES_IN),
-});
+    CORS_ORIGINS: z
+      .string()
+      .min(1)
+      .transform((val) => val.split(',').map((o) => o.trim())),
+
+    CSRF_SECRET: z.string().min(1),
+    CRCF_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.CRCF_EXPIRES_IN),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    for (const key of PRODUCTION_SECRETS) {
+      const value = env[key];
+      if (PLACEHOLDER_PATTERNS.some((p) => value.includes(p))) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `"${key}" contains a placeholder value — set a real secret before deploying to production`,
+        });
+      }
+    }
+  });
 
 export const validate = (config: Record<string, unknown>) => {
   const validated = envSchema.parse(config);
