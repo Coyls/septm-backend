@@ -18,6 +18,10 @@ export class GameService {
     private readonly gamePlayerFactory: GamePlayerFactory,
   ) {}
 
+  getOptions() {
+    return this.gamerepository.findGameCreationOptions();
+  }
+
   create(userId: string, createGameDto: CreateGameDto) {
     const { extensionIds, players } = createGameDto;
 

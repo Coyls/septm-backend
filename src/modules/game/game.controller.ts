@@ -26,14 +26,8 @@ export class GameController {
     );
   }
 
-  @Get()
+  @Get('options')
   options() {
-    /**
-     * TODO: Retourner les param lié à la création d'une partie :
-     *  - Extensions
-     *  - Wonders
-     *  - Friends
-     */
-    return true;
+    return this.gameService.getOptions();
   }
 }

@@ -84,6 +84,47 @@ export class GameRepository {
     });
   }
 
+  async findGameCreationOptions() {
+    const [extensions, wonders] = await Promise.all([
+      this.prisma.extension.findMany({
+        select: {
+          id: true,
+          name: true,
+        },
+      }),
+      this.prisma.wonder.findMany({
+        select: {
+          id: true,
+          name: true,
+          extensionId: true,
+          sides: {
+            select: {
+              side: true,
+              requires: {
+                select: {
+                  extensionId: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      extensions,
+      wonders: wonders.map((wonder) => ({
+        id: wonder.id,
+        name: wonder.name,
+        extensionId: wonder.extensionId,
+        sides: wonder.sides.map((wonderSide) => ({
+          side: wonderSide.side,
+          requiredExtensions: wonderSide.requires.map((r) => r.extensionId),
+        })),
+      })),
+    };
+  }
+
   async upsertScoresAndFinalizeGame({
     gameId,
     players,
