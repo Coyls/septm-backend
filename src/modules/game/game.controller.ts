@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import type { RequestWithUser } from 'src/common/types/express';
 import { CreateGameDto } from './dto/create-game.dto';
 import { UpsertGameScoreDto } from './dto/upsert-game-score.dto';
 import { GameService } from './game.service';
@@ -8,16 +9,21 @@ export class GameController {
   constructor(private readonly gameService: GameService) {}
 
   @Post()
-  create(@Body() createGameDto: CreateGameDto) {
-    return this.gameService.create(createGameDto);
+  create(@Req() req: RequestWithUser, @Body() createGameDto: CreateGameDto) {
+    return this.gameService.create(req.user.userId, createGameDto);
   }
 
   @Post(':gameId/score')
   upsertScore(
+    @Req() req: RequestWithUser,
     @Param('gameId') gameId: string,
     @Body() upsertGameScoreDto: UpsertGameScoreDto,
   ) {
-    return this.gameService.upsertScore(gameId, upsertGameScoreDto);
+    return this.gameService.upsertScore(
+      req.user.userId,
+      gameId,
+      upsertGameScoreDto,
+    );
   }
 
   @Get()

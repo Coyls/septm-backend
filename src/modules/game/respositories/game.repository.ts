@@ -56,6 +56,7 @@ export class GameRepository {
       select: {
         id: true,
         status: true,
+        createdById: true,
         players: {
           select: {
             id: true,
