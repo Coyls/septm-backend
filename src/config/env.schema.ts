@@ -25,6 +25,11 @@ export const envSchema = z.object({
   JWT_ISSUER: z.string().min(1),
   JWT_AUDIENCE: z.string().min(1),
 
+  CORS_ORIGINS: z
+    .string()
+    .min(1)
+    .transform((val) => val.split(',').map((o) => o.trim())),
+
   CSRF_SECRET: z.string().min(1),
   CRCF_EXPIRES_IN: z.coerce
     .number()
