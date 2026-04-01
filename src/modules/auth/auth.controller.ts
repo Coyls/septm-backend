@@ -51,6 +51,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(RefreshAuthGuard)
   @Post('refresh')
   async refresh(

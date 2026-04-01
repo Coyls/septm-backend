@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -17,8 +18,8 @@ export class GameService {
     private readonly gamePlayerFactory: GamePlayerFactory,
   ) {}
 
-  create(createGameDto: CreateGameDto) {
-    const { createdByUserId, extensionIds, players } = createGameDto;
+  create(userId: string, createGameDto: CreateGameDto) {
+    const { extensionIds, players } = createGameDto;
 
     if (players.length < 3) {
       throw new BadRequestException({
@@ -39,19 +40,26 @@ export class GameService {
     );
 
     return this.gamerepository.createNewGame({
-      userId: createdByUserId,
+      userId,
       extensionIds: extensionIds,
       gamePlayers,
     });
   }
 
-  async upsertScore(gameId: string, dto: UpsertGameScoreDto) {
+  async upsertScore(userId: string, gameId: string, dto: UpsertGameScoreDto) {
     const game = await this.gamerepository.findGameForScoring(gameId);
 
     if (!game) {
       throw new NotFoundException({
         code: 'GAME_NOT_FOUND',
         message: 'Game not found',
+      });
+    }
+
+    if (game.createdById !== userId) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'Only the game creator can submit scores',
       });
     }
 

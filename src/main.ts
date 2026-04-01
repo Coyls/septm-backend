@@ -29,7 +29,11 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter(logger));
   app.enableShutdownHooks();
-  app.enableCors({ credentials: true });
+  const corsOrigins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.enableCors({ credentials: true, origin: corsOrigins });
   await app.listen(process.env.PORT ?? 3000);
 }
 
