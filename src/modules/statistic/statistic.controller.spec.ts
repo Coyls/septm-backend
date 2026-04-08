@@ -9,7 +9,7 @@ describe('StatisticController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [StatisticController],
-      providers: [StatisticService],
+      providers: [{ provide: StatisticService, useValue: {} }],
     }).compile();
 
     controller = module.get<StatisticController>(StatisticController);
