@@ -66,10 +66,10 @@ jobs:
           script: |
             docker pull ${{ env.IMAGE }}:migrate-staging
 
-            DB_NETWORK=$(grep -E '^DB_NETWORK=' /opt/septm-staging/.env | cut -d= -f2)
+            DB_NETWORK=$(grep -E '^DB_NETWORK=' /srv/projects/septm-backend/staging/.env | cut -d= -f2)
 
             docker run --rm \
-              --env-file /opt/septm-staging/.env \
+              --env-file /srv/projects/septm-backend/staging/.env \
               --network "$DB_NETWORK" \
               ${{ env.IMAGE }}:migrate-staging
 
