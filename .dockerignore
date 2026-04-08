@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dev tooling
+.git
+.gitignore
+*.md
+bruno
+docs
+TODOS
+
+# Test files
+test
+coverage
+**/*.spec.ts
+
+# Editor & OS
+.vscode
+.idea
+*.DS_Store

@@ -1,0 +1,103 @@
+name: Deploy — Staging
+
+on:
+  push:
+    branches: [develop]
+
+env:
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/septm-backend
+  IMAGE_TAG: staging-${{ github.sha }}
+
+jobs:
+  # ── 1. Build & push images ───────────────────────────────────────────────────
+  build:
+    name: Build & Push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & push — production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: production
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:staging-latest
+            ${{ env.IMAGE }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push — migrate image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrate
+          push: true
+          tags: ${{ env.IMAGE }}:migrate-staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── 3. Run database migrations & seed ───────────────────────────────────────
+  migrate:
+    name: Migrate & Seed DB
+    runs-on: ubuntu-latest
+    needs: build
+    environment: staging
+
+    steps:
+      - name: Run migrations on VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            docker pull ${{ env.IMAGE }}:migrate-staging
+
+            DB_NETWORK=$(grep -E '^DB_NETWORK=' /srv/projects/septm-backend/staging/.env | cut -d= -f2)
+
+            docker run --rm \
+              --env-file /srv/projects/septm-backend/staging/.env \
+              --network "$DB_NETWORK" \
+              ${{ env.IMAGE }}:migrate-staging
+
+  # ── 4. Deploy ────────────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: migrate
+    environment: staging
+
+    steps:
+      - name: Copy compose.yml to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: compose.yml
+          target: /srv/projects/septm-backend/staging
+
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /srv/projects/septm-backend/staging
+            APP_IMAGE_TAG=${{ env.IMAGE_TAG }} docker compose pull app
+            APP_IMAGE_TAG=${{ env.IMAGE_TAG }} docker compose up -d --remove-orphans
+            docker image prune -f
