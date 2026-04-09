@@ -1,4 +1,9 @@
-import { ExtensionId, PointTypeId, Side, WonderId } from './generated/client';
+import {
+  ExtensionId,
+  PointTypeId,
+  Side,
+  WonderId,
+} from '../src/generated/client';
 
 export const SIDES: Side[] = [Side.A, Side.B];
 
