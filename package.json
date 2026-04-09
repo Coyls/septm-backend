@@ -99,7 +99,7 @@
     },
     "moduleNameMapper": {
       "^src/(.*)$": "<rootDir>/$1",
-      "^prisma/generated/(.*)$": "<rootDir>/../prisma/generated/$1",
+      "^prisma/generated/(.*)$": "<rootDir>/generated/$1",
       "^(\\.{1,2}/.*)\\.js$": "$1"
     },
     "transformIgnorePatterns": [
