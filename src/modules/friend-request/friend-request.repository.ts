@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FriendRequestStatus } from '../../../prisma/generated/client';
+import { FriendRequestStatus } from 'prisma/generated/client';
 import { PrismaService } from '../../prisma.service';
 
 @Injectable()
