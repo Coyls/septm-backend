@@ -21,6 +21,12 @@ services:
     image: ${DOCKERHUB_USERNAME}/septm-backend:${APP_IMAGE_TAG}
     restart: unless-stopped
     env_file: .env
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       - db
       - traefik
