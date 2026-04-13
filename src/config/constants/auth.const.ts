@@ -9,7 +9,7 @@ export const AUTH_COOKIES = {
   },
   refresh: {
     name: 'refresh_token',
-    path: `${CONSTS_APP.apiPrefix}/auth/refresh`,
+    path: `/`,
     httpOnly: true,
     sameSite: 'lax' as const,
   },
