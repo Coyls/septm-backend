@@ -41,11 +41,12 @@ export class AuthService {
     this.refreshTtlSeconds = getEnv(config, 'JWT_REFRESH_EXPIRES_IN');
   }
 
-  async signUp({ email, password }: SignUpRequestDto) {
+  async signUp({ email, password, name }: SignUpRequestDto) {
     const passwordHash = await this.passwordHasher.hashPassword(password);
     const userId = await this.userService.createLocalUser({
       email,
       passwordHash,
+      name,
     });
 
     if (userId === undefined) {

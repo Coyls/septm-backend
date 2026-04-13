@@ -12,12 +12,14 @@ export class UserService {
     passwordHash: string;
     name?: string;
   }) {
-    const { email, ...rest } = params;
+    const { email, name, ...rest } = params;
     const emailTrim = trimEmail(email);
+    const nameTrim = name ? name.trim() : email.split('@')[0];
 
     try {
       const user = await this.userRepository.createWithPasswordHash({
         email: emailTrim,
+        name: nameTrim,
         ...rest,
       });
       return user.id;
