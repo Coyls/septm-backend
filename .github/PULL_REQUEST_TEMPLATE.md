@@ -5,7 +5,3 @@
 <!-- Main changes introduced by this PR -->
 -
 -
-
-## How to test
-- [ ]
-- [ ]
