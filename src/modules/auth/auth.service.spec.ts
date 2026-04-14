@@ -1,13 +1,14 @@
-import type { TestingModule } from '@nestjs/testing';
-import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AuthService } from './auth.service';
-import { RefreshTokenRepository } from './refresh-token.repository';
-import { CookieService } from './cookie.service';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { EmailService } from '../email/email.service';
 import { PasswordHasherService } from '../security/password-hasher.service';
 import { TokenHasherService } from '../security/token-hasher.service';
 import { UserService } from '../user/user.service';
+import { AuthService } from './auth.service';
+import { CookieService } from './cookie.service';
+import { RefreshTokenRepository } from './refresh-token.repository';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -26,6 +27,7 @@ describe('AuthService', () => {
         { provide: RefreshTokenRepository, useValue: {} },
         { provide: TokenHasherService, useValue: {} },
         { provide: CookieService, useValue: {} },
+        { provide: EmailService, useValue: {} },
       ],
     }).compile();
 

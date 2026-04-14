@@ -1,10 +1,12 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception/http-exception.filter';
 import { sessionIdMiddleware } from './common/middleware/session-id/session-id.middleware';
+import { CONSTS_APP } from './config/constants/app.consts';
 import { csrf } from './common/security/csrf';
 
 async function bootstrap() {
@@ -16,7 +18,14 @@ async function bootstrap() {
   app.use(sessionIdMiddleware);
 
   const { doubleCsrfProtection } = csrf;
-  app.use(doubleCsrfProtection);
+  // Exempt /auth/refresh from CSRF — it's secured by RefreshAuthGuard (signed JWT + rotation)
+  // and must be callable from the Next.js proxy without a browser-side CSRF token.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path === `${CONSTS_APP.apiPrefix}/auth/refresh`) {
+      return next();
+    }
+    return doubleCsrfProtection(req, res, next);
+  });
 
   app.setGlobalPrefix('api/v1', { exclude: ['/health'] });
   app.useGlobalPipes(

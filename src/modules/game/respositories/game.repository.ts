@@ -47,6 +47,11 @@ export class GameRepository {
           },
         },
       },
+      include: {
+        players: {
+          select: { id: true, name: true },
+        },
+      },
     });
   }
 

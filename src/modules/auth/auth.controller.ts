@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -29,8 +30,32 @@ export class AuthController {
   ) {}
 
   @Get('me')
-  me(@Req() req: RequestWithUser): { user: AuthUser } {
-    return { user: req.user };
+  async me(
+    @Req() req: RequestWithUser,
+  ): Promise<{ user: AuthUser & { emailVerified: boolean } }> {
+    const emailVerified = await this.authService.isEmailVerified(
+      req.user.userId,
+    );
+    return { user: { ...req.user, emailVerified } };
+  }
+
+  @Throttle({ default: { ttl: 60000, limit: 3 } })
+  @Post('resend-verification')
+  async resendVerification(@Req() req: RequestWithUser) {
+    await this.authService.resendVerificationEmail(req.user.userId);
+    return { success: true };
+  }
+
+  @Public()
+  @Get('verify-email')
+  async verifyEmail(
+    @Query('token') token: string,
+  ): Promise<{ success: boolean }> {
+    const success = token
+      ? await this.authService.verifyEmailToken(token)
+      : false;
+
+    return { success };
   }
 
   @Public()

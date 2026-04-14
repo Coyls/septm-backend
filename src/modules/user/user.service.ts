@@ -12,12 +12,14 @@ export class UserService {
     passwordHash: string;
     name?: string;
   }) {
-    const { email, ...rest } = params;
+    const { email, name, ...rest } = params;
     const emailTrim = trimEmail(email);
+    const nameTrim = name ? name.trim() : email.split('@')[0];
 
     try {
       const user = await this.userRepository.createWithPasswordHash({
         email: emailTrim,
+        name: nameTrim,
         ...rest,
       });
       return user.id;
@@ -37,5 +39,29 @@ export class UserService {
   findUserByEmail(email: string): Promise<User | null> {
     const emailTrim = trimEmail(email);
     return this.userRepository.findByEmail(emailTrim);
+  }
+
+  findUserById(id: string): Promise<User | null> {
+    return this.userRepository.findById(id);
+  }
+
+  setVerificationToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    return this.userRepository.setVerificationToken(
+      userId,
+      tokenHash,
+      expiresAt,
+    );
+  }
+
+  findByVerificationToken(tokenHash: string): Promise<User | null> {
+    return this.userRepository.findByVerificationToken(tokenHash);
+  }
+
+  verifyEmail(userId: string): Promise<void> {
+    return this.userRepository.verifyEmail(userId);
   }
 }
