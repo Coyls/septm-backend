@@ -71,6 +71,11 @@ export class AuthService {
     return this.signIn(userId);
   }
 
+  async isEmailVerified(userId: string): Promise<boolean> {
+    const user = await this.userService.findUserById(userId);
+    return !!user?.emailVerified;
+  }
+
   async verifyEmailToken(rawToken: string): Promise<boolean> {
     const tokenHash = this.tokenHasherService.hashToken(
       rawToken,
@@ -97,7 +102,10 @@ export class AuthService {
     await this.sendVerificationEmail(user.id, user.email);
   }
 
-  private async sendVerificationEmail(userId: string, email: string): Promise<void> {
+  private async sendVerificationEmail(
+    userId: string,
+    email: string,
+  ): Promise<void> {
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = this.tokenHasherService.hashToken(
       rawToken,

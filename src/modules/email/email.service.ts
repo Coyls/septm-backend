@@ -15,7 +15,7 @@ export class EmailService {
   }
 
   async sendEmailVerification(to: string, token: string): Promise<void> {
-    const verifyUrl = `${this.frontendUrl}/signin?token=${token}`;
+    const verifyUrl = `${this.frontendUrl}/auth/verify-email?token=${token}`;
 
     await this.mailerService.sendMail({
       to,
