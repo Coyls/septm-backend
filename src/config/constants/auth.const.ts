@@ -1,5 +1,3 @@
-import { CONSTS_APP } from './app.consts';
-
 export const AUTH_COOKIES = {
   access: {
     name: 'access_token',
