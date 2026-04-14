@@ -6,11 +6,17 @@ import { PrismaService } from 'src/prisma.service';
 export class UserRepository {
   constructor(private prisma: PrismaService) {}
 
-  findByEmail(email: string): Promise<User | null> {
+  async findByEmail(email: string): Promise<User | null> {
     return this.prisma.user.findUnique({
       where: {
         email: email,
       },
+    });
+  }
+
+  async findById(id: string): Promise<User | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
     });
   }
 
@@ -33,5 +39,43 @@ export class UserRepository {
         id: true,
       },
     });
+  }
+
+  async setVerificationToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    return this.prisma.user
+      .update({
+        where: { id: userId },
+        data: {
+          emailVerificationToken: tokenHash,
+          emailVerificationTokenExpiresAt: expiresAt,
+        },
+      })
+      .then(() => undefined);
+  }
+
+  async findByVerificationToken(tokenHash: string): Promise<User | null> {
+    return this.prisma.user.findFirst({
+      where: {
+        emailVerificationToken: tokenHash,
+        emailVerificationTokenExpiresAt: { gt: new Date() },
+      },
+    });
+  }
+
+  async verifyEmail(userId: string): Promise<void> {
+    return this.prisma.user
+      .update({
+        where: { id: userId },
+        data: {
+          emailVerified: new Date(),
+          emailVerificationToken: null,
+          emailVerificationTokenExpiresAt: null,
+        },
+      })
+      .then(() => undefined);
   }
 }

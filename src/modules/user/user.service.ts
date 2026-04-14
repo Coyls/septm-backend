@@ -40,4 +40,28 @@ export class UserService {
     const emailTrim = trimEmail(email);
     return this.userRepository.findByEmail(emailTrim);
   }
+
+  findUserById(id: string): Promise<User | null> {
+    return this.userRepository.findById(id);
+  }
+
+  setVerificationToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    return this.userRepository.setVerificationToken(
+      userId,
+      tokenHash,
+      expiresAt,
+    );
+  }
+
+  findByVerificationToken(tokenHash: string): Promise<User | null> {
+    return this.userRepository.findByVerificationToken(tokenHash);
+  }
+
+  verifyEmail(userId: string): Promise<void> {
+    return this.userRepository.verifyEmail(userId);
+  }
 }

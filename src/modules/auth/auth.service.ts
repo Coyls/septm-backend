@@ -5,8 +5,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import crypto from 'node:crypto';
 import { generateId } from 'src/common/utils/ids';
 import { getEnv } from 'src/config/env.schema';
+import { EmailService } from '../email/email.service';
 import { PasswordHasherService } from '../security/password-hasher.service';
 import { TokenHasherService } from '../security/token-hasher.service';
 import { UserService } from '../user/user.service';
@@ -23,6 +25,8 @@ export class AuthService {
   private refreshTokenHashSecret: string;
   private jwtRefreshSecret: string;
   private refreshTtlSeconds: number;
+  private emailVerificationSecret: string;
+  private emailVerificationTtlSeconds: number;
 
   constructor(
     private userService: UserService,
@@ -31,6 +35,7 @@ export class AuthService {
     private config: ConfigService,
     private refreshTokenRepository: RefreshTokenRepository,
     private tokenHasherService: TokenHasherService,
+    private emailService: EmailService,
   ) {
     this.accessTtlSeconds = getEnv(this.config, 'JWT_ACCESS_EXPIRES_IN');
     this.refreshTokenHashSecret = getEnv(
@@ -39,6 +44,14 @@ export class AuthService {
     );
     this.jwtRefreshSecret = getEnv(this.config, 'JWT_REFRESH_SECRET');
     this.refreshTtlSeconds = getEnv(config, 'JWT_REFRESH_EXPIRES_IN');
+    this.emailVerificationSecret = getEnv(
+      this.config,
+      'EMAIL_VERIFICATION_SECRET',
+    );
+    this.emailVerificationTtlSeconds = getEnv(
+      this.config,
+      'EMAIL_VERIFICATION_EXPIRES_IN',
+    );
   }
 
   async signUp({ email, password, name }: SignUpRequestDto) {
@@ -53,7 +66,49 @@ export class AuthService {
       throw new InternalServerErrorException();
     }
 
+    await this.sendVerificationEmail(userId, email);
+
     return this.signIn(userId);
+  }
+
+  async verifyEmailToken(rawToken: string): Promise<boolean> {
+    const tokenHash = this.tokenHasherService.hashToken(
+      rawToken,
+      this.emailVerificationSecret,
+    );
+
+    const user = await this.userService.findByVerificationToken(tokenHash);
+
+    if (!user) {
+      return false;
+    }
+
+    await this.userService.verifyEmail(user.id);
+    return true;
+  }
+
+  async resendVerificationEmail(userId: string): Promise<void> {
+    const user = await this.userService.findUserById(userId);
+
+    if (!user || user.emailVerified) {
+      return;
+    }
+
+    await this.sendVerificationEmail(user.id, user.email);
+  }
+
+  private async sendVerificationEmail(userId: string, email: string): Promise<void> {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = this.tokenHasherService.hashToken(
+      rawToken,
+      this.emailVerificationSecret,
+    );
+    const expiresAt = new Date(
+      Date.now() + this.emailVerificationTtlSeconds * 1000,
+    );
+
+    await this.userService.setVerificationToken(userId, tokenHash, expiresAt);
+    await this.emailService.sendEmailVerification(email, rawToken);
   }
 
   async validateUser(

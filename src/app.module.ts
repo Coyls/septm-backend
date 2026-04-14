@@ -9,11 +9,12 @@ import { validate } from './config/env.schema';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
-import { SecurityModule } from './modules/security/security.module';
-import { UserModule } from './modules/user/user.module';
-import { GameModule } from './modules/game/game.module';
+import { EmailModule } from './modules/email/email.module';
 import { FriendRequestModule } from './modules/friend-request/friend-request.module';
+import { GameModule } from './modules/game/game.module';
+import { SecurityModule } from './modules/security/security.module';
 import { StatisticModule } from './modules/statistic/statistic.module';
+import { UserModule } from './modules/user/user.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { StatisticModule } from './modules/statistic/statistic.module';
     GameModule,
     FriendRequestModule,
     StatisticModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [

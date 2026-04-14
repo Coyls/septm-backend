@@ -8,11 +8,13 @@ const PRODUCTION_SECRETS: Array<
   | 'JWT_REFRESH_SECRET'
   | 'REFRESH_TOKEN_HASH_SECRET'
   | 'CSRF_SECRET'
+  | 'EMAIL_VERIFICATION_SECRET'
 > = [
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
   'REFRESH_TOKEN_HASH_SECRET',
   'CSRF_SECRET',
+  'EMAIL_VERIFICATION_SECRET',
 ];
 
 export const envSchema = z
@@ -50,6 +52,16 @@ export const envSchema = z
       .int()
       .positive()
       .default(ENV_DEFAULTS.CRCF_EXPIRES_IN),
+
+    RESEND_API_KEY: z.string().min(1),
+    MAIL_FROM: z.email(),
+    FRONTEND_URL: z.url(),
+    EMAIL_VERIFICATION_SECRET: z.string().min(1),
+    EMAIL_VERIFICATION_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.EMAIL_VERIFICATION_EXPIRES_IN),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

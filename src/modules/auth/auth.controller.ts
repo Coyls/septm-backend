@@ -3,13 +3,17 @@ import {
   Controller,
   Get,
   Post,
+  Query,
+  Redirect,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { Public } from 'src/common/decorators/public.decorator';
+import { Env, getEnv } from 'src/config/env.schema';
 import type {
   RequestWithUser,
   RequestWithUserAndRefreshToken,
@@ -23,14 +27,38 @@ import type { AuthUser } from './types/auth-user.type';
 
 @Controller('auth')
 export class AuthController {
+  private readonly frontendUrl: string;
+
   constructor(
     private readonly authService: AuthService,
     private readonly cookieService: CookieService,
-  ) {}
+    private readonly config: ConfigService<Env>,
+  ) {
+    this.frontendUrl = getEnv(this.config, 'FRONTEND_URL');
+  }
 
   @Get('me')
   me(@Req() req: RequestWithUser): { user: AuthUser } {
     return { user: req.user };
+  }
+
+  @Throttle({ default: { ttl: 60000, limit: 3 } })
+  @Post('resend-verification')
+  async resendVerification(@Req() req: RequestWithUser) {
+    await this.authService.resendVerificationEmail(req.user.userId);
+    return { success: true };
+  }
+
+  @Public()
+  @Get('verify-email')
+  @Redirect()
+  async verifyEmail(@Query('token') token: string) {
+    const success = token
+      ? await this.authService.verifyEmailToken(token)
+      : false;
+
+    const url = `${this.frontendUrl}/signin?emailVerified=${success}`;
+    return { url, statusCode: 302 };
   }
 
   @Public()
