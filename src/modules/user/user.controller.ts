@@ -8,6 +8,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { SESSION_ID_COOKIE } from 'src/common/middleware/session-id/session-id.middleware';
 import { CSRF_COOKIE_NAME } from 'src/common/security/csrf';
@@ -29,6 +30,7 @@ export class UserController {
     return { success: true };
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 3 } })
   @Delete()
   @HttpCode(204)
   async deleteAccount(
