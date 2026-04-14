@@ -30,13 +30,11 @@ export class AuthController {
   ) {}
 
   @Get('me')
-  async me(
-    @Req() req: RequestWithUser,
-  ): Promise<{ user: AuthUser & { emailVerified: boolean } }> {
-    const emailVerified = await this.authService.isEmailVerified(
-      req.user.userId,
-    );
-    return { user: { ...req.user, emailVerified } };
+  async me(@Req() req: RequestWithUser): Promise<{
+    user: AuthUser & { emailVerified: boolean; name: string | null };
+  }> {
+    const profile = await this.authService.getUserProfile(req.user.userId);
+    return { user: { ...req.user, ...profile } };
   }
 
   @Throttle({ default: { ttl: 60000, limit: 3 } })
