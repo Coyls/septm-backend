@@ -64,4 +64,14 @@ export class UserService {
   verifyEmail(userId: string): Promise<void> {
     return this.userRepository.verifyEmail(userId);
   }
+
+  updateName(userId: string, name: string): Promise<void> {
+    return this.userRepository.updateName(userId, name.trim());
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    const user = await this.userRepository.findById(userId);
+    if (!user) return;
+    return this.userRepository.deleteById(userId, user.email);
+  }
 }

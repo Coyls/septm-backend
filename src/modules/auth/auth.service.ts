@@ -71,9 +71,14 @@ export class AuthService {
     return this.signIn(userId);
   }
 
-  async isEmailVerified(userId: string): Promise<boolean> {
+  async getUserProfile(
+    userId: string,
+  ): Promise<{ emailVerified: boolean; name: string | null }> {
     const user = await this.userService.findUserById(userId);
-    return !!user?.emailVerified;
+    return {
+      emailVerified: !!user?.emailVerified,
+      name: user?.name ?? null,
+    };
   }
 
   async verifyEmailToken(rawToken: string): Promise<boolean> {

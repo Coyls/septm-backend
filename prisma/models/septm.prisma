@@ -9,7 +9,7 @@ model Player {
 
   id           String   @id @default(nanoid(21))
   name         String
-  user         User?    @relation(fields: [userId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId       String?  @map("user_id")
   wonder       Wonder   @relation(fields: [wonderId], references: [id])
   wonderId     WonderId @map("wonder_id")

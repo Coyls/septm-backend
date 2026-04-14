@@ -78,4 +78,20 @@ export class UserRepository {
       })
       .then(() => undefined);
   }
+
+  async updateName(userId: string, name: string): Promise<void> {
+    return this.prisma.user
+      .update({ where: { id: userId }, data: { name } })
+      .then(() => undefined);
+  }
+
+  async deleteById(userId: string, email: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.player.updateMany({
+        where: { userId },
+        data: { userId: null, unknownEmail: email },
+      }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+  }
 }
