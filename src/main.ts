@@ -1,6 +1,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -14,6 +15,8 @@ async function bootstrap() {
   const logger = new Logger('HttpExceptionFilter');
 
   app.use(helmet());
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.urlencoded({ limit: '100kb', extended: true }));
   app.use(cookieParser());
   app.use(sessionIdMiddleware);
 
