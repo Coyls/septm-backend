@@ -85,6 +85,44 @@ export class UserRepository {
       .then(() => undefined);
   }
 
+  async setPasswordResetToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    return this.prisma.user
+      .update({
+        where: { id: userId },
+        data: {
+          passwordResetToken: tokenHash,
+          passwordResetTokenExpiresAt: expiresAt,
+        },
+      })
+      .then(() => undefined);
+  }
+
+  async findByPasswordResetToken(tokenHash: string): Promise<User | null> {
+    return this.prisma.user.findFirst({
+      where: {
+        passwordResetToken: tokenHash,
+        passwordResetTokenExpiresAt: { gt: new Date() },
+      },
+    });
+  }
+
+  async resetPassword(userId: string, passwordHash: string): Promise<void> {
+    return this.prisma.user
+      .update({
+        where: { id: userId },
+        data: {
+          passwordHash,
+          passwordResetToken: null,
+          passwordResetTokenExpiresAt: null,
+        },
+      })
+      .then(() => undefined);
+  }
+
   async deleteById(userId: string, email: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.player.updateMany({

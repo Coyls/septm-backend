@@ -9,12 +9,14 @@ const PRODUCTION_SECRETS: Array<
   | 'REFRESH_TOKEN_HASH_SECRET'
   | 'CSRF_SECRET'
   | 'EMAIL_VERIFICATION_SECRET'
+  | 'PASSWORD_RESET_SECRET'
 > = [
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
   'REFRESH_TOKEN_HASH_SECRET',
   'CSRF_SECRET',
   'EMAIL_VERIFICATION_SECRET',
+  'PASSWORD_RESET_SECRET',
 ];
 
 export const envSchema = z
@@ -62,6 +64,13 @@ export const envSchema = z
       .int()
       .positive()
       .default(ENV_DEFAULTS.EMAIL_VERIFICATION_EXPIRES_IN),
+
+    PASSWORD_RESET_SECRET: z.string().min(1),
+    PASSWORD_RESET_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.PASSWORD_RESET_EXPIRES_IN),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
