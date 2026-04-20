@@ -14,7 +14,14 @@ export class PrismaService extends PrismaClient {
       throw new Error('DATABASE_URL is missing');
     }
 
-    const adapter = new PrismaPg({ connectionString: databaseUrl });
+    const poolMax = getEnv(config, 'DATABASE_POOL_MAX');
+
+    const adapter = new PrismaPg({
+      connectionString: databaseUrl,
+      max: poolMax,
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 30000,
+    });
     super({ adapter });
   }
 }

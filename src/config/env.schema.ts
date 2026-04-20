@@ -24,6 +24,7 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'production']).default('development'),
 
     DATABASE_URL: z.string().min(1),
+    DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
 
     JWT_ACCESS_SECRET: z.string().min(1),
     JWT_ACCESS_EXPIRES_IN: z.coerce

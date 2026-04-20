@@ -1,14 +1,14 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
-import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception/http-exception.filter';
 import { sessionIdMiddleware } from './common/middleware/session-id/session-id.middleware';
-import { CONSTS_APP } from './config/constants/app.consts';
 import { csrf } from './common/security/csrf';
+import { CONSTS_APP } from './config/constants/app.consts';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
