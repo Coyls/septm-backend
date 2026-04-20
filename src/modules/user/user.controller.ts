@@ -48,8 +48,4 @@ export class UserController {
     res.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
   }
 
-  @Post('bug')
-  bug() {
-    throw new Error('Bug test');
-  }
 }
