@@ -42,7 +42,10 @@ async function bootstrap() {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  app.enableCors({ credentials: true, origin: corsOrigins });
+  const corsOrigin: boolean | string[] = corsOrigins.includes('*')
+    ? true
+    : corsOrigins;
+  app.enableCors({ credentials: true, origin: corsOrigin });
   await app.listen(process.env.PORT ?? 3000);
 }
 
