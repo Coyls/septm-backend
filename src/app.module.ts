@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { RequestIdMiddleware } from './common/middleware/request-id/request-id.middleware';
@@ -30,6 +31,7 @@ import { UserModule } from './modules/user/user.module';
         },
       ],
     }),
+    SentryModule.forRoot(),
     HealthModule,
     UserModule,
     AuthModule,

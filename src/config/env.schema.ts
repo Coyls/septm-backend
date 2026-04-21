@@ -72,6 +72,8 @@ export const envSchema = z
       .int()
       .positive()
       .default(ENV_DEFAULTS.PASSWORD_RESET_EXPIRES_IN),
+
+    SENTRY_DSN: z.url().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
