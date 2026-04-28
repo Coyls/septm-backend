@@ -64,3 +64,7 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 # pnpm local store
 .pnpm-store
 TODOS
+
+# Bruno — ignore environment files that may contain tokens, except the safe local template
+bruno/environments/*.bru
+!bruno/environments/local.bru
