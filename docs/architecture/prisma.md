@@ -96,19 +96,17 @@ updatedAt DateTime @updatedAt @map("updated_at")
 
 ---
 
-<!-- TODO: !! je suis passer a 21 finalement -->
-
 ## 4. ID rules (nanoid)
 
 ### Choice
 
-- `nanoid(11)`
+- `nanoid(21)`
 - Goal: short, URL-friendly IDs
 - Project with moderate scale
 
 ### Justification
 
-- ~66 bits of entropy
+- ~125 bits of entropy
 - Collisions extremely unlikely at small / medium scale
 - Reduced size in URLs
 
@@ -117,7 +115,7 @@ updatedAt DateTime @updatedAt @map("updated_at")
 - All IDs are generated via:
 
 ```prisma
-@default(nanoid(11))
+@default(nanoid(21))
 ```
 
 - Uniqueness guaranteed by `@id` or `@unique`

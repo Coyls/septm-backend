@@ -4,7 +4,19 @@
   "description": "",
   "author": "",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Coyls/septm-backend"
+  },
+  "homepage": "https://septm.xyz",
+  "pnpm": {
+    "overrides": {
+      "handlebars": ">=4.7.9",
+      "path-to-regexp": ">=8.4.0",
+      "multer": ">=2.1.1"
+    }
+  },
   "packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",
   "scripts": {
     "build": "nest build",
@@ -43,12 +55,15 @@
     "@nestjs/throttler": "^6.5.0",
     "@prisma/adapter-pg": "^7.4.0",
     "@prisma/client": "^7.4.0",
+    "@sentry/nestjs": "^10.49.0",
     "@types/passport-local": "^1.0.38",
     "argon2": "^0.44.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "cookie-parser": "^1.4.7",
     "csrf-csrf": "^4.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
     "helmet": "^8.1.0",
     "nanoid": "^5.1.6",
     "nodemailer": "^8.0.5",

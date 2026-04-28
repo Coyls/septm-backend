@@ -14,6 +14,21 @@ export class EmailService {
     this.frontendUrl = getEnv(this.config, 'FRONTEND_URL');
   }
 
+  async sendPasswordReset(to: string, token: string): Promise<void> {
+    const resetUrl = `${this.frontendUrl}/auth/reset-password?token=${token}`;
+
+    await this.mailerService.sendMail({
+      to,
+      subject: 'Reset your password',
+      html: `
+        <p>You requested a password reset.</p>
+        <p>Click the link below to set a new password. This link expires in 1 hour.</p>
+        <a href="${resetUrl}">Reset my password</a>
+        <p>If you did not request a password reset, you can safely ignore this email.</p>
+      `,
+    });
+  }
+
   async sendEmailVerification(to: string, token: string): Promise<void> {
     const verifyUrl = `${this.frontendUrl}/auth/verify-email?token=${token}`;
 

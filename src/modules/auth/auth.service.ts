@@ -27,6 +27,8 @@ export class AuthService {
   private refreshTtlSeconds: number;
   private emailVerificationSecret: string;
   private emailVerificationTtlSeconds: number;
+  private passwordResetSecret: string;
+  private passwordResetTtlSeconds: number;
 
   constructor(
     private userService: UserService,
@@ -51,6 +53,11 @@ export class AuthService {
     this.emailVerificationTtlSeconds = getEnv(
       this.config,
       'EMAIL_VERIFICATION_EXPIRES_IN',
+    );
+    this.passwordResetSecret = getEnv(this.config, 'PASSWORD_RESET_SECRET');
+    this.passwordResetTtlSeconds = getEnv(
+      this.config,
+      'PASSWORD_RESET_EXPIRES_IN',
     );
   }
 
@@ -105,6 +112,43 @@ export class AuthService {
     }
 
     await this.sendVerificationEmail(user.id, user.email);
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.userService.findUserByEmail(email);
+
+    if (!user || !user.passwordHash) {
+      return; // Silent — prevents email enumeration
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = this.tokenHasherService.hashToken(
+      rawToken,
+      this.passwordResetSecret,
+    );
+    const expiresAt = new Date(
+      Date.now() + this.passwordResetTtlSeconds * 1000,
+    );
+
+    await this.userService.setPasswordResetToken(user.id, tokenHash, expiresAt);
+    await this.emailService.sendPasswordReset(user.email, rawToken);
+  }
+
+  async resetPassword(rawToken: string, newPassword: string): Promise<boolean> {
+    const tokenHash = this.tokenHasherService.hashToken(
+      rawToken,
+      this.passwordResetSecret,
+    );
+
+    const user = await this.userService.findByPasswordResetToken(tokenHash);
+
+    if (!user) {
+      return false;
+    }
+
+    const passwordHash = await this.passwordHasher.hashPassword(newPassword);
+    await this.userService.resetPassword(user.id, passwordHash);
+    return true;
   }
 
   private async sendVerificationEmail(

@@ -1,5 +1,8 @@
 ## septm-backend
 
+[![CI](https://github.com/Coyls/septm-backend/actions/workflows/quality.yml/badge.svg)](https://github.com/Coyls/septm-backend/actions/workflows/quality.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 **septm-backend** is a NestJS HTTP API that powers a Seven Wonders score tracking backend (users, games, scoring, and extensions) backed by PostgreSQL and Prisma.
 
 The goal of this documentation is to make it fast to:

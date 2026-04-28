@@ -18,4 +18,13 @@ export class AppController {
   getCsrf(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return { csrfToken: csrf.generateCsrfToken(req, res) };
   }
+
+  /*   // TODO: remove after Sentry validation
+  @Public()
+  @Get('debug-sentry')
+  debugSentry() {
+    throw new Error(
+      'Sentry test error — remove this endpoint after validation',
+    );
+  } */
 }
