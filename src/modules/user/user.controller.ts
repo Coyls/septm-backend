@@ -4,7 +4,6 @@ import {
   Delete,
   HttpCode,
   Patch,
-  Post,
   Req,
   Res,
 } from '@nestjs/common';
@@ -47,5 +46,4 @@ export class UserController {
     res.clearCookie(SESSION_ID_COOKIE, { path: '/' });
     res.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
   }
-
 }
