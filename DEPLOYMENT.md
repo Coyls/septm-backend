@@ -39,14 +39,14 @@ A DockerHub repository accessible by the CI. Images are pushed as:
 
 Set these in **Settings → Secrets and variables → Actions**:
 
-| Secret | Description |
-|--------|-------------|
-| `DOCKERHUB_USERNAME` | DockerHub username |
-| `DOCKERHUB_TOKEN` | DockerHub access token |
-| `VPS_HOST` | VPS IP or hostname |
-| `VPS_SSH_PORT` | SSH port (usually `22`) |
-| `VPS_USER` | SSH user on the VPS |
-| `VPS_SSH_KEY` | Private SSH key (the VPS must have the matching public key in `authorized_keys`) |
+| Secret               | Description                                                                      |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `DOCKERHUB_USERNAME` | DockerHub username                                                               |
+| `DOCKERHUB_TOKEN`    | DockerHub access token                                                           |
+| `VPS_HOST`           | VPS IP or hostname                                                               |
+| `VPS_SSH_PORT`       | SSH port (usually `22`)                                                          |
+| `VPS_USER`           | SSH user on the VPS                                                              |
+| `VPS_SSH_KEY`        | Private SSH key (the VPS must have the matching public key in `authorized_keys`) |
 
 ---
 
@@ -57,7 +57,7 @@ The production workflow requires a manual approval gate before deploying.
 1. Go to **Settings → Environments → New environment**
 2. Name it `production`
 3. Add required reviewers
-4. The `prod.yml` workflow will pause and wait for approval before running migrations and deploying
+4. The `production.yml` workflow will pause and wait for approval before running migrations and deploying
 
 ---
 
@@ -66,6 +66,7 @@ The production workflow requires a manual approval gate before deploying.
 Both `.env` files follow the same structure. Copy `.env.example` from `septm-backend/` as a starting point.
 
 Generate secrets with:
+
 ```bash
 openssl rand -base64 64
 ```
@@ -154,7 +155,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The `prod.yml` workflow:
+The `production.yml` workflow:
 
 1. Builds and pushes Docker image tagged `prod-latest`, `prod-<sha>`, and `v1.0.0`
 2. **Pauses for manual approval** (GitHub environment gate)

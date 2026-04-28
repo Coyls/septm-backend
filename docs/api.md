@@ -21,16 +21,16 @@ Versioning strategy:
 
 ## Authentication
 
-Authentication is handled by `AuthModule` using JWT:
+Authentication is **cookie-based**. Tokens are stored in HTTP-only cookies set by the server — clients never handle tokens directly.
 
-- Clients obtain a JWT token (e.g. via an `auth` endpoint).
-- The token is then sent on each request via the `Authorization` header:
+- `access_token` cookie — short-lived JWT (15 min). Sent automatically by the browser on every request.
+- `refresh_token` cookie — long-lived (30 days). Used only to rotate the access token via `POST /auth/refresh`.
 
-```http
-Authorization: Bearer <access-token>
-```
+All routes are protected by default via a global `JwtAuthGuard`. Routes decorated with `@Public()` are exempt.
 
-Token lifetime, refresh strategy, and exact auth endpoints should be documented in a dedicated ADR and in this file once finalized.
+### CSRF
+
+All state-changing requests require a valid CSRF token (double-submit cookie pattern). The CSRF token is obtained from the `x-csrf-token` response header after the first request. `POST /auth/refresh` is exempt from CSRF (secured by signed JWT + token rotation).
 
 ---
 
@@ -100,18 +100,17 @@ GET /health
 
 Used by load balancers/orchestrators to verify that the service is alive.
 
-### Auth and user endpoints
+### Auth endpoints
 
-The exact shape of `AuthModule` and `UserModule` endpoints (paths, DTOs, responses) should be documented here as they stabilize, for example:
-
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/register`
-- `GET /api/v1/users/me`
-
-Each endpoint section should briefly describe:
-
-- Purpose
-- Request payload/query
-- Response payload
-- Possible error codes
+| Method | Path | Auth | Rate limit | Description |
+|--------|------|------|------------|-------------|
+| `POST` | `/auth/signup` | Public | 10/min | Create account. Sets auth cookies. |
+| `POST` | `/auth/signin` | Public | 10/min | Login. Sets auth cookies. |
+| `POST` | `/auth/refresh` | Public (RefreshGuard) | 10/min | Rotate access + refresh tokens. CSRF exempt. |
+| `POST` | `/auth/refresh/signout` | Public | — | Revoke refresh token. Clears auth cookies. |
+| `GET` | `/auth/me` | Required | — | Return current user profile. |
+| `GET` | `/auth/verify-email` | Public | — | Verify email via `?token=` query param. |
+| `POST` | `/auth/resend-verification` | Required | 3/min | Resend verification email. |
+| `POST` | `/auth/forgot-password` | Public | 5/min | Send password reset email. |
+| `POST` | `/auth/reset-password` | Public | 5/min | Reset password via token. |
 
