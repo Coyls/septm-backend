@@ -37,7 +37,7 @@ export class StatisticService {
       from: fromDate,
       to: toDate,
     });
-    return this.buildStatsResponse(games);
+    return this.buildStatsResponse(games, userId);
   }
 
   private resolveDateRange(query: StatisticQueryDto) {
@@ -58,6 +58,7 @@ export class StatisticService {
     games: Awaited<
       ReturnType<StatisticRepository['findFinishedGamesForStats']>
     >,
+    filterUserId?: string,
   ) {
     const playerAgg = new Map<string, PlayerStatAggregate>();
     const pointTypeTotals = new Map<PointTypeId, number>();
@@ -112,6 +113,9 @@ export class StatisticService {
       monthEntry.games += 1;
 
       for (const { player, score } of playerRows) {
+        // When computing personal stats, only aggregate data for the requesting user
+        if (filterUserId && player.userId !== filterUserId) continue;
+
         scorePerGame.push(score);
         monthEntry.totalScore += score;
 

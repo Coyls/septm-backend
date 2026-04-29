@@ -8,11 +8,15 @@ const PRODUCTION_SECRETS: Array<
   | 'JWT_REFRESH_SECRET'
   | 'REFRESH_TOKEN_HASH_SECRET'
   | 'CSRF_SECRET'
+  | 'EMAIL_VERIFICATION_SECRET'
+  | 'PASSWORD_RESET_SECRET'
 > = [
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
   'REFRESH_TOKEN_HASH_SECRET',
   'CSRF_SECRET',
+  'EMAIL_VERIFICATION_SECRET',
+  'PASSWORD_RESET_SECRET',
 ];
 
 export const envSchema = z
@@ -20,6 +24,7 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'production']).default('development'),
 
     DATABASE_URL: z.string().min(1),
+    DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
 
     JWT_ACCESS_SECRET: z.string().min(1),
     JWT_ACCESS_EXPIRES_IN: z.coerce
@@ -50,6 +55,25 @@ export const envSchema = z
       .int()
       .positive()
       .default(ENV_DEFAULTS.CRCF_EXPIRES_IN),
+
+    RESEND_API_KEY: z.string().min(1),
+    MAIL_FROM: z.email(),
+    FRONTEND_URL: z.url(),
+    EMAIL_VERIFICATION_SECRET: z.string().min(1),
+    EMAIL_VERIFICATION_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.EMAIL_VERIFICATION_EXPIRES_IN),
+
+    PASSWORD_RESET_SECRET: z.string().min(1),
+    PASSWORD_RESET_EXPIRES_IN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(ENV_DEFAULTS.PASSWORD_RESET_EXPIRES_IN),
+
+    SENTRY_DSN: z.url().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

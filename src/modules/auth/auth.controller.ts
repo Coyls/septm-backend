@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -16,6 +17,8 @@ import type {
 } from '../../common/types/express';
 import { AuthService } from './auth.service';
 import { CookieService } from './cookie.service';
+import { ForgotPasswordRequestDto } from './dto/forgot-password.request.dto';
+import { ResetPasswordRequestDto } from './dto/reset-password.request.dto';
 import { SignUpRequestDto } from './dto/signup.request.dto';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { RefreshAuthGuard } from './guards/refresh-auth.guard';
@@ -29,8 +32,30 @@ export class AuthController {
   ) {}
 
   @Get('me')
-  me(@Req() req: RequestWithUser): { user: AuthUser } {
-    return { user: req.user };
+  async me(@Req() req: RequestWithUser): Promise<{
+    user: AuthUser & { emailVerified: boolean; name: string | null };
+  }> {
+    const profile = await this.authService.getUserProfile(req.user.userId);
+    return { user: { ...req.user, ...profile } };
+  }
+
+  @Throttle({ default: { ttl: 60000, limit: 3 } })
+  @Post('resend-verification')
+  async resendVerification(@Req() req: RequestWithUser) {
+    await this.authService.resendVerificationEmail(req.user.userId);
+    return { success: true };
+  }
+
+  @Public()
+  @Get('verify-email')
+  async verifyEmail(
+    @Query('token') token: string,
+  ): Promise<{ success: boolean }> {
+    const success = token
+      ? await this.authService.verifyEmailToken(token)
+      : false;
+
+    return { success };
   }
 
   @Public()
@@ -88,6 +113,22 @@ export class AuthController {
     });
 
     return { userId };
+  }
+
+  @Public()
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  @Post('forgot-password')
+  async forgotPassword(@Body() { email }: ForgotPasswordRequestDto) {
+    await this.authService.requestPasswordReset(email);
+    return { success: true };
+  }
+
+  @Public()
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  @Post('reset-password')
+  async resetPassword(@Body() { token, password }: ResetPasswordRequestDto) {
+    const success = await this.authService.resetPassword(token, password);
+    return { success };
   }
 
   @Public()

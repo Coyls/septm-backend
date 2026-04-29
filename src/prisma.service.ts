@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../prisma/generated/client';
+import { PrismaClient } from 'prisma/generated/client';
 import type { Env } from './config/env.schema';
 import { getEnv } from './config/env.schema';
 
@@ -14,7 +14,14 @@ export class PrismaService extends PrismaClient {
       throw new Error('DATABASE_URL is missing');
     }
 
-    const adapter = new PrismaPg({ connectionString: databaseUrl });
+    const poolMax = getEnv(config, 'DATABASE_POOL_MAX');
+
+    const adapter = new PrismaPg({
+      connectionString: databaseUrl,
+      max: poolMax,
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 30000,
+    });
     super({ adapter });
   }
 }

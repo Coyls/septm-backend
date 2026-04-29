@@ -1,5 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { CookieService } from './cookie.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
@@ -7,6 +10,10 @@ describe('AuthController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
+      providers: [
+        { provide: AuthService, useValue: {} },
+        { provide: CookieService, useValue: {} },
+      ],
     }).compile();
 
     controller = module.get<AuthController>(AuthController);

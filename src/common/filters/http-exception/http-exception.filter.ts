@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { SentryExceptionCaptured } from '@sentry/nestjs';
 import type { Request, Response } from 'express';
 import {
   DEFAULT_CODE_BY_STATUS,
@@ -18,14 +19,6 @@ import { ErrorCode } from '../../errors/error';
 type Payload = string | object | undefined;
 
 type ObjectPayloadWithMessage = { message?: string | string[] };
-
-const safeStringify = (value: unknown): string => {
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-};
 
 const getMessagePayload = (payload: Payload): string[] => {
   switch (typeof payload) {
@@ -64,6 +57,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     ),
   ) {}
 
+  @SentryExceptionCaptured()
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const req = ctx.getRequest<Request>();
@@ -97,50 +91,26 @@ export class HttpExceptionFilter implements ExceptionFilter {
       timestamp,
     };
 
-    // TODO: Rework logging method
     if (isDev) {
-      const stack = exception instanceof Error ? exception.stack : undefined;
-      const baseLog = {
-        requestId: req.requestId,
-        method: req.method,
-        path: req.originalUrl ?? req.url,
-        statusCode,
-        details: payloadMessages,
-      };
+      const appStack =
+        exception instanceof Error
+          ? exception.stack
+              ?.split('\n')
+              .slice(1)
+              .filter(
+                (l) => !l.includes('node_modules') && !l.includes('node:'),
+              )
+              .join('\n')
+          : undefined;
 
-      if (exception instanceof HttpException) {
-        this.logger.error(
-          safeStringify({
-            ...baseLog,
-            exceptionName: exception.name,
-            exceptionMessage: exception.message,
-            response: exception.getResponse(),
-            stack,
-          }),
-          stack,
-          'HttpExceptionFilter',
-        );
-      } else if (exception instanceof Error) {
-        this.logger.error(
-          safeStringify({
-            ...baseLog,
-            exceptionName: exception.name,
-            exceptionMessage: exception.message,
-            stack,
-          }),
-          stack,
-          'HttpExceptionFilter',
-        );
-      } else {
-        this.logger.error(
-          safeStringify({
-            ...baseLog,
-            thrown: exception,
-          }),
-          undefined,
-          'HttpExceptionFilter',
-        );
-      }
+      const line =
+        `${req.method} ${req.originalUrl ?? req.url} → ${statusCode}` +
+        (exception instanceof Error
+          ? ` | ${exception.name}: ${exception.message}`
+          : '') +
+        (appStack ? `\n${appStack}` : '');
+
+      this.logger.error(line);
     }
 
     res.status(statusCode).json(body);

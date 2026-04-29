@@ -1,0 +1,55 @@
+---
+# Fichier de déploiement — identique pour tous les environnements.
+# La différence entre staging et prod vient uniquement du .env sur chaque serveur.
+#
+# Variables à définir dans .env (voir .env.example) :
+#   DOCKERHUB_USERNAME
+#   APP_IMAGE_TAG        ex: staging-latest  /  latest
+#   APP_DOMAIN           ex: staging-api.monapp.com  /  api.monapp.com
+#   APP_ROUTER_NAME      nom unique par env pour Traefik (ex: septm-staging / septm-prod)
+#   TRAEFIK_NETWORK      nom du réseau externe Traefik
+#   TRAEFIK_CERTRESOLVER nom du certresolver Let's Encrypt
+#   DB_NETWORK           nom du réseau Docker du conteneur Postgres
+#
+# Premier lancement :
+#   docker compose up -d
+
+name: septm
+
+services:
+  app:
+    image: ${DOCKERHUB_USERNAME}/septm-backend:${APP_IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - db
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK}"
+      # Router HTTPS
+      - "traefik.http.routers.${APP_ROUTER_NAME}.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.${APP_ROUTER_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${APP_ROUTER_NAME}.tls=true"
+      - "traefik.http.routers.${APP_ROUTER_NAME}.tls.certresolver=${TRAEFIK_CERTRESOLVER}"
+      # Redirection HTTP → HTTPS
+      - "traefik.http.routers.${APP_ROUTER_NAME}-http.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.${APP_ROUTER_NAME}-http.entrypoints=web"
+      - "traefik.http.routers.${APP_ROUTER_NAME}-http.middlewares=${APP_ROUTER_NAME}-https"
+      - "traefik.http.middlewares.${APP_ROUTER_NAME}-https.redirectscheme.scheme=https"
+      # Port interne de l'app
+      - "traefik.http.services.${APP_ROUTER_NAME}.loadbalancer.server.port=3000"
+
+networks:
+  db:
+    name: ${DB_NETWORK}
+    external: true
+  traefik:
+    name: ${TRAEFIK_NETWORK}
+    external: true

@@ -1,10 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-  ArrayMinSize,
-  IsArray,
-  IsEnum,
-  ValidateNested,
-} from 'class-validator';
+import { ArrayMinSize, IsArray, IsEnum, ValidateNested } from 'class-validator';
 import { ExtensionId } from 'prisma/generated/enums';
 import { CreateGamePlayerDto } from './create-game-player.dto';
 

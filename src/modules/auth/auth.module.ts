@@ -6,6 +6,7 @@ import { CookieOptions } from 'express';
 import { AUTH_COOKIES } from 'src/config/constants/auth.const';
 import { getEnv } from 'src/config/env.schema';
 import { PrismaService } from 'src/prisma.service';
+import { EmailModule } from '../email/email.module';
 import { SecurityModule } from '../security/security.module';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './auth.controller';
@@ -22,6 +23,7 @@ import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
     UserModule,
     PassportModule,
     SecurityModule,
+    EmailModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

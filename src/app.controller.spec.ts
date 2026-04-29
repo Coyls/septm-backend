@@ -1,22 +1,32 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { csrf } from 'src/common/security/csrf';
+
+jest.mock('src/common/security/csrf', () => ({
+  csrf: { generateCsrfToken: jest.fn().mockReturnValue('test-csrf-token') },
+}));
 
 describe('AppController', () => {
-  let appController: AppController;
+  let controller: AppController;
 
   beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
+    const module: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
-      providers: [AppService],
     }).compile();
 
-    appController = app.get<AppController>(AppController);
+    controller = module.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  it('getCsrf should return a csrfToken', () => {
+    const req = {} as never;
+    const res = {} as never;
+    const result = controller.getCsrf(req, res);
+    expect(result).toEqual({ csrfToken: 'test-csrf-token' });
+    expect(csrf.generateCsrfToken).toHaveBeenCalledWith(req, res);
   });
 });
